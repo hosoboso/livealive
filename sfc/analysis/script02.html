@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb#">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="keywords" content="ライブ・ア・ライブ,ライブアライブ,LIVE A LIVE,攻略,スーパーファミコン,スーファミ,SFC,バーチャルコンソール">
+<meta name="format-detection" content="telephone=no">
+<meta name="msapplication-TileImage" content="../img/social.png">
+<meta name="description" content="スーパーファミコン版「ライブ・ア・ライブ」の攻略です。システム解説・隠しボス攻略・マップ画像あり。各シナリオのやりこみ、元ネタ＆雑学紹介コーナーなども掲載。バーチャルコンソール版対応。">
+<meta property="og:title" content="ライブ・ア・ライブ（SFC版） 攻略メモ帳 &gt; プログラミング関係解説＆調査 &gt; スクリプト &gt; 心を読む">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://livealive.client.jp/sfc/">
+<meta property="og:image" content="https://livealive.client.jp/sfc/img/social.png">
+<meta property="og:description" content="スーパーファミコン版「ライブ・ア・ライブ」の攻略です。システム解説・隠しボス攻略・マップ画像あり。各シナリオのやりこみ、元ネタ＆雑学紹介コーナーなども掲載。バーチャルコンソール版対応。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="Summary">
+<meta name="twitter:title" content="ライブ・ア・ライブ（SFC版） 攻略メモ帳 &gt; プログラミング関係解説＆調査 &gt; スクリプト &gt; 心を読む">
+<meta name="twitter:description" content="スーパーファミコン版「ライブ・ア・ライブ」の攻略です。システム解説・隠しボス攻略・マップ画像あり。各シナリオのやりこみ、元ネタ＆雑学紹介コーナーなども掲載。バーチャルコンソール版対応。">
+<meta name="twitter:image" content="https://livealive.client.jp/sfc/img/social.png" />
+<meta name="twitter:url" content="https://livealive.client.jp/sfc/">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon alternate" href="../img/social.png" type="image/png">
+<title>ライブ・ア・ライブ（SFC版） 攻略メモ帳 &gt; プログラミング関係解説＆調査 &gt; スクリプト &gt; 心を読む</title>
+<link href="../../css/main.min.css?20260714" rel="stylesheet">
+<link href="../../css/sfc.css?20260301" rel="stylesheet">
+<link href="../../css/cssmenu.css?20240801" rel="stylesheet">
+<link href="../../css/GEsubset.css?20231001" rel="stylesheet">
+<link href="../../css/calculation.css" rel="stylesheet">
+<link href="../../css/modal.css?20250712" rel="stylesheet">
+<style>
+.apu_code-container,
+.code-container {
+  border: 1px solid #ccc;
+  padding: 5px;
+  background-color: #f4f4f4;
+  margin: 0 auto;
+  font-family:GEsubset,monospace,serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.apu_code-container pre,
+.code-container pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+code {
+  font-family:GEsubset,monospace,serif;
+  border: 1px solid #ccc;
+  background-color: #f4f4f4;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* ニーモニックの色 (青) */
+.mnemonic {
+  color: #0000FF;
+}
+
+/* コメントの色 (グレー) */
+.comment {
+  color: #555555;
+  font-style: italic;
+}
+
+#captiondata {
+	border: 1px solid #CCC;
+	padding: .1em;
+	background: #f5f5f5;
+}
+
+@media (max-width: 768px) {
+table {
+	font-size:smaller;
+	}
+}
+</style>
+</head>
+<body>
+<div class="maincontainer">
+
+<div id="header">
+<div id="topsection">
+
+<div class="innertube">
+<a href="../index.html"><img alt="ライブ・ア・ライブ 攻略メモ帳" src="../img/title.svg"></a>
+</div>
+
+</div>
+</div>
+
+<div id="contentcolumn">
+<div class="innertube">
+
+<nav class="droplinetabs">
+<ul>
+<li class="other"><a href="index.html">TOP</a></li>
+<li class="other"><button type="button">データ一覧</button>
+	<ul>
+		<li><a href="datamap.html">データマップ</a></li>
+		<li><a href="flag.html">フラグ</a></li>
+		<li><a href="d5.html">各種データアドレス</a></li>
+		<li><a href="sounddata.html">サウンドデータ</a></li>
+		<li><a href="sequence.html">シーケンスデータ</a></li>
+		<li><a href="soundfunc.html">サウンドドライバファンクション</a></li>
+		<li><a href="textno.html">テキストアドレス一覧</a></li>
+		<li><a href="fontdata.html">文字データ</a></li>
+		<li><a href="mapno.html">マップID一覧</a></li>
+		<li><a href="program1.html">ボタン判定</a></li>
+		<li><a href="memo.html">雑多メモ</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">戦闘・基本</button>
+	<ul>
+		<li><a href="program4.html">ダメージ計算式</a></li>
+		<li><a href="program5.html">戦闘用乱数計算</a></li>
+		<li><a href="program6_3.html">命中判定について</a></li>
+		<li><a href="program6_4.html">ヒット数</a></li>
+		<li><a href="program6_5.html">敵ターゲット決定</a></li>
+		<li><a href="program8.html">ドロップアイテム</a></li>
+		<li><a href="program10.html">経験値計算</a></li>
+		<li><a href="program10_2.html">ステータス上昇値</a></li>
+		<li><a href="program10_3.html">技習得</a></li>
+		<li><a href="program15.html">逃げるコマンド</a></li>
+		<li><a href="program17.html">行動異常</a></li>
+		<li><a href="program18.html">状態異常</a></li>
+		<li><a href="program26.html">ダメージフィールド</a></li>
+		<li><a href="program27.html">反撃</a></li>
+		<li><a href="program32.html">位置変化・向き変え</a></li>
+		<li><a href="program34.html">ステータス変動</a></li>
+		<li><a href="program36.html">回復技</a></li>
+		<li><a href="program37.html">特殊タイプの技処理</a></li>
+		<li><a href="program38.html">回避属性</a></li>
+		<li><a href="program39.html">向き補正</a></li>
+		<li><a href="program40.html">行動ポイント</a></li>
+		<li><a href="program40_2.html">順序ポイント</a></li>
+		<li><a href="program41.html">敵の行動選択</a></li>
+		<li><a href="program41_2.html">技の範囲判定</a></li>
+		<li><a href="program41_3.html">回復技判定</a></li>
+		<li><a href="program41_4.html">敵の移動・向き変え</a></li>
+		<li><a href="program47.html">味方の移動</a></li>
+		<li><a href="program44.html">戦闘コマンド</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">戦闘・その他</button>
+	<ul>
+		<li><a href="program2.html">テレポートの仕様</a></li>
+		<li><a href="program6.html">オディオモールのダメージ量処理</a></li>
+		<li><a href="program6_2.html">「ほいこーろー」の仕様</a></li>
+		<li><a href="program11.html">セレクトバグ</a></li>
+		<li><a href="program13.html">現代編ワタナベイベント</a></li>
+		<li><a href="program16.html">最終編敵パーティ</a></li>
+		<li><a href="program16_2.html">原始/中世/近未来編敵パーティ</a></li>
+		<li><a href="program20.html">幕末編のザコ敵</a></li>
+		<li><a href="program22.html">ラーニング</a></li>
+		<li><a href="program23.html">功夫編・修行</a></li>
+		<li><a href="program24.html">味方との戦闘</a></li>
+		<li><a href="program28.html">ざき3戦目</a></li>
+		<li><a href="program29.html">功夫編終盤</a></li>
+		<li><a href="program30.html">ＳＦ編終盤</a></li>
+		<li><a href="program31.html">ブリキ大王戦</a></li>
+		<li><a href="program33.html">オディオ戦</a></li>
+		<li><a href="program45.html">技モーション</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">フィールド</button>
+	<ul>
+		<li><a href="program3.html">アイテム改造などの確率の仕様</a></li>
+		<li><a href="program7.html">マップ乱数について</a></li>
+		<li><a href="program9_1.html">マップタイマー</a></li>
+		<li><a href="program12.html">サモに与えるアイテム</a></li>
+		<li><a href="program14.html">キューブのバッテリー</a></li>
+		<li><a href="program25.html">かわひもバグ</a></li>
+		<li><a href="program19.html">副能力変動値</a></li>
+		<li><a href="program21.html">文字入力と判定</a></li>
+		<li><a href="program42.html">アイテム並び替え</a></li>
+		<li><a href="program43.html">隊形</a></li>
+		<li><a href="program46.html">音声</a></li>
+		<li><a href="program35.html">セーブ・ロード</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">マップ</button>
+	<ul>
+		<li><a href="map01.html">マップ構造とスプライトの配置</a></li>
+		<li><a href="map02.html">スプライト処理</a></li>
+		<li><a href="map03.html">ランダム移動</a></li>
+		<li><a href="map04.html">追尾タイプの移動</a></li>
+		<li><a href="map05.html">移動・停止繰り返し移動</a></li>
+		<li><a href="map06.html">隠れ蓑</a></li>
+		<li><a href="map07.html">匂いを嗅ぐ</a></li>
+		<li><a href="map08.html">存在状態フラグ</a></li>
+	</ul>
+</li>
+<li class="here"><button type="button">スクリプト</button>
+	<ul>
+		<li><a href="script.html">スクリプトについて</a></li>
+		<li><a href="script01.html">テキスト関連</a></li>
+		<li><a href="script02.html">心を読む</a></li>
+		<li><a href="script03.html">移動・BGM演奏</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">画像</button>
+	<ul>
+		<li><a href="graphic.html">グラフィックについて</a></li>
+		<li><a href="sprite.html">スプライト(1)</a></li>
+		<li><a href="sprite2.html">スプライト(2)</a></li>
+		<li><a href="bg.html">背景</a></li>
+		<li><a href="bg1.html">背景(フィールド)</a></li>
+		<li><a href="bg2.html">背景(戦闘)</a></li>
+		<li><a href="bg3.html">背景(メニュー画面)</a></li>
+		<li><a href="colormath.html">カラーマス</a></li>
+		<li><a href="colormath2.html">固定色</a></li>
+		<li><a href="window.html">ウィンドウ効果</a></li>
+		<li><a href="mosaic.html">モザイク処理</a></li>
+		<li><a href="scroll.html">スクロール</a></li>
+		<li><a href="rasterscroll.html">ラスタースクロール</a></li>
+		<li><a href="mode7.html">背景拡大縮小回転</a></li>
+		<li><a href="graphic1.html">カラーパレット変更</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">音</button>
+	<ul>
+		<li><a href="sound.html">サウンドについて</a></li>
+		<li><a href="sound1.html">BGMの演奏</a></li>
+		<li><a href="sound2.html">BGMIDの呼び出し</a></li>
+		<li><a href="sound5.html">効果音の演奏</a></li>
+		<li><a href="sound3.html">シーケンスデータ調査</a></li>
+		<li><a href="sound6.html">LISTENING ROOM</a></li>
+	</ul>
+</li>
+</ul>
+</nav>
+</div>
+
+<div class="maincontents">
+<h1><a href="../index.html">TOP</a> &gt; <a href="index.html">プログラミング関係解説＆調査</a> &gt; <a href="script.html">スクリプト</a> &gt; 心を読む</h1>
+<h2>スクリプト &gt; 心を読む</h2>
+
+<div class="place">当ページの内容は、ある程度のプログラミングの知識を必要とする。<br>
+まず、<a href="index.html">プログラミング関係解説＆調査</a>をひととおり読んでいただきたい。</div>
+
+<p><span class="tri"><a href="script01.html">「話す」処理</a></span>で無法松のセリフを取り上げたので、せっかくだから「心を読む」の処理も見てみよう。<br>
+「心を読む」は「話す」よりも処理が多く、テキスト表示だけではなく、</p>
+
+<ul>
+	<li>画面処理（カラーマス処理か固定色処理のはず）</li>
+	<li>効果音演奏</li>
+	<li>アキラのスプライト表示変更</li>
+	<li>「心を読む」用ウィンドウ色変更</li>
+</ul>
+
+<p>なども行っているはずだ。</p>
+
+<p>先の通り、無法松に話しかけた時のコマンドスクリプトは<code>[$7F:BBAE]</code>～<code>[$7F:BBB6]</code>で、<code>$7F:BBAE</code>から2バイト先の<code>$7F:BBB1</code>にジャンプし、<code>$7F:BBB6</code>で処理が終わる。<br>
+<code>[$7F:BBAE]</code>がコマンド<span class="formula">$7F</span>で、心を読む時用、つまり<code>[$00:0201]</code>の値での分岐処理を行い、「話す」だと<code>[$00:0201]</code>に<span class="formula">$00</span>が入っているから<code>$7F:BBB1</code>にジャンプした。<br>
+<code>[$00:0201]</code>に<span class="formula">$01</span>が入っている場合は、ジャンプせず、次の2バイト、つまり<code>[$7F:BBB0]</code><code>[$7F:BBAF]</code>（<span class="formula">$2DB7</span>）を<code>Y</code>レジスタへ送って引き続き処理を行う。<br>
+すると次の読み込み先が<code>[$7F:BBB7]</code>、つまり、「話す」処理の終わりである<code>$7F:BBB6</code>の次である。<br>
+「話す」処理に続けて「心を読む」処理になっていたことがわかる。</p>
+
+<p>では、<code>[$7F:BBB7]</code>～を見てみる。<br>
+ジャンプ先処理を省略すると以下のようになる。</p>
+
+<table>
+<thead>
+	<tr><th>アドレス</th><th>値</th><th>内容</th></tr>
+</thead>
+<tbody>
+	<tr><td><code>[$7F:BBB7]</code><code>[$7F:BBB8]</code></td><td class="formula">45 1E</td><td>ジャンプ先指定</td></tr>
+	<tr><td colspan="3">「心を読む」共通処理1</td></tr>
+	<tr><td><code>[$7F:BBB9]</code><code>[$7F:BBBA]</code><code>[$7F:BBBB]</code></td><td class="formula">C5 AA 20</td><td>「話す」処理</td></tr>
+	<tr><td><code>[$7F:BBBC]</code><code>[$7F:BBBD]</code></td><td class="formula">45 1F</td><td>ジャンプ先指定</td></tr>
+	<tr><td colspan="3">「心を読む」共通処理2</td></tr>
+	<tr><td><code>[$7F:BBBE]</code></td><td class="formula">00</td><td>サブルーチン終了</td></tr>
+</tbody>
+</table>
+
+<p>処理は<code>[$7F:BBBE]</code>まで。<br>
+上では省略したが、「心を読む」共通処理1と、「心を読む」共通処理2は、別処理へジャンプしている。<br>
+コマンド<span class="formula">$45</span>はジャンプ先に<code><span class="r">$C0/2FA3</span></code>を指定するのだが、どうなるのかというと、</p>
+
+<div class="code-container"><pre>
+$C0/2FA3 LDA $8E00,y[$7F:BBB8]   ;Aに[$7F:BBB8]をロード
+$C0/2FA6 STA $30    [$00:0030]   ;Aを[$00:0030]に書き込み
+$C0/2FA8 INY                     ;Yをインクリメント +1
+$C0/2FA9 PHY                     ;Yレジスタをスタックへプッシュ
+$C0/2FAA LDA $000200[$00:0200]   ;Aに[$00:0200]をロード
+$C0/2FAE INC A                   ;Aをインクリメント +1
+$C0/2FAF STA $000200[$00:0200]   ;Aを[$00:0200]に書き込み
+$C0/2FB3 PHB                     ;DBレジスタをスタックにプッシュ
+$C0/2FB4 LDA #$00                ;Aに$00をロード
+$C0/2FB6 PHA                     ;Aレジスタをスタックにプッシュ
+$C0/2FB7 PLB                     ;DBレジスタにスタックからプル
+$C0/2FB8 LDA $30    [$00:0030]   ;Aに[$00:0030]をロード
+$C0/2FBA JSR $1B8D  [$C0:1B8D]   ;[$C0:1B8D]へジャンプ
+</pre></div>
+
+<p>コマンド<span class="formula">$45</span>の引数xxを<code>[$00:0030]</code>に書き込み、<code>[$00:0200]</code>をインクリメントして、<code>$C0:1B8D</code>にジャンプする。<br>
+<code>[$00:0200]</code>は何らかのイベント中の時に値が<span class="formula">+1</span>されていくのだが、既に「心を読む」イベント中なので<code>[$00:0200]</code>に01が入っていて、<span class="formula">+1</span>され<code>[$00:0200]</code>には<span class="formula">$02</span>が入る。<br>
+そしてジャンプ先は<code><span class="r">$C0/1B8D</span></code>だが、</p>
+
+<div class="code-container"><pre>
+$C0/1B8D STA $30    [$00:0030]   ;Aを[$00:0030]に書き込み
+$C0/1B8F STZ $31    [$00:0031]   ;[$00:0031]に$00を書き込み
+$C0/1B91 PHB                     ;DBレジスタをスタックにプッシュ
+$C0/1B92 LDA #$7F                ;Aに$7Fをロード
+$C0/1B94 PHA                     ;Aレジスタをスタックにプッシュ
+$C0/1B95 PLB                     ;DBレジスタにスタックからプル
+$C0/1B96 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/1B98 LDA $30    [$00:0030]   ;Aに[$00:0030]をロード
+$C0/1B9A ASL A                   ;Aを算術左シフト *2
+$C0/1B9B TAX                     ;Aの値をXレジスタに転送
+$C0/1B9C LDY $8E00,x[$7F:8E3C]   ;Yに[$7F:8E3C]をロード
+$C0/1B9F SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/1BA1 LDA $00022E[$00:022E]   ;Aに[$00:022E]をロード
+$C0/1BA5 CMP #$02                ;Aと$02を減算比較（ステータスレジスタ変更のみ）
+$C0/1BA7 BNE $06    [$1BAF]      ;ゼロフラグが立っていないとき[$1BAF]分岐
+$C0/1BAF LDA $000203[$00:0203]   ;Aに[$00:0203]をロード
+$C0/1BB3 BNE $0E    [$1BC3]      ;ゼロフラグが立っていないとき[$1BC3]分岐
+$C0/1BB5 LDA $000214[$00:0214]   ;Aに[$00:0214]をロード
+$C0/1BB9 BNE $41    [$1BFC]      ;ゼロフラグが立っていないとき[$1BFC]分岐
+$C0/1BBB LDA $00021A[$00:021A]   ;Aに[$00:021A]をロード
+$C0/1BBF BNE $08    [$1BC9]      ;ゼロフラグが立っていないとき[$1BC9]分岐
+$C0/1BC1 BRA $58    [$1C1B]      ;フラグにかかわりなく常に分岐[$1C1B]
+$C0/1C1B LDA #$00                ;Aに$00をロード
+$C0/1C1D XBA                     ;Aレジスタの上位バイトと下位バイトを交換
+$C0/1C1E LDA $8E00,y[$7F:98A6]   ;Aに[$7F:98A6]をロード
+$C0/1C21 STA $30    [$00:0030]   ;Aを[$00:0030]に書き込み
+$C0/1C23 INY                     ;Yをインクリメント +1
+$C0/1C24 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/1C26 ASL A                   ;Aを算術左シフト *2
+$C0/1C27 TAX                     ;Aの値をXレジスタに転送
+$C0/1C28 SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/1C2A JMP ($429F,x)[$C0:382E] ;[$C0:382E]へジャンプ(レジスタをスタックに積まない)
+$C0/382E DEC $30    [$00:0030]   ;[$00:0030]をデクリメント -1
+;（後略）
+</pre></div>
+
+<p><span class="formula"><code>[$00:0030]</code>*2</span> を<code>X</code>レジスタに送り、<code>Y</code>レジスタに<span class="formula">$8E00,x</span>を呼び出して、更にコマンドスクリプトを読み出す処理が開始になった。<br>
+次の呼び出しは<code>[$7F:98A6]</code>（<span class="formula">$01</span>）である。<br>
+つまり、これは、「心を読む」処理の中で更に別サブルーチンを呼び出す処理である。<br>
+<code>[$00:0200]</code>に入るのは、サブルーチンの入れ子状態（回数）の記録だったということがわかる。</p>
+
+<p>これで、コマンド<span class="formula">$45</span>は引数xxを取り、</p>
+
+<p>バンク<span class="formula">$7F</span>、アドレス<span class="formula">$8E00 + xx *2</span>（2バイト値）を<code>Y</code>レジスタに読み出し、別サブルーチンへジャンプする処理（かつ<code>[$00:0200]</code>を<span class="formula">+1</span>する）</p>
+
+<p>ということがわかった。<br>
+今回でいえば、コマンド<span class="formula">$45 1E</span>は、</p>
+
+<p><span class="formula">$8E00 + xx *2</span><br>
+<span class="formula">= $8E00 + $1E *2</span><br>
+<span class="formula">= $8E3C</span></p>
+
+<p>だから、<span class="formula"><code>[$7F:8E3D]</code><code>[$7F:8E3C]</code> = $0AA6</span><br>
+この値が<code>Y</code>レジスタに入る。</p>
+
+<p>よって、<code><span class="r">$C0/1C1E</span> LDA $8E00,y</code>で呼び出す値は、</p>
+
+<p><span class="formula">$8E00 + $0AA6 = $98A6</span></p>
+
+<p><code>[$7F:98A6]</code> = <span class="formula">$01</span>が呼び出される、ということになる。<br>
+結局、コマンド<span class="formula">$01</span>へのジャンプだったということがわかった。</p>
+
+<p>では、「心を読む」共通処理の<code>[$7F:98A6]</code>以降は何が入っているのだろうか。<br>
+とりあえず、読み込んでいる値だけ並べてみよう。<br>
+2バイト値でロードしている時は2バイト値を記している。</p>
+
+<div class="code-container"><pre>
+;アドレス指定 LDY $8E00,x[$7F:8E3C][$7F:8E3C] Y:0AA6
+;「心を読む」共通処理1
+[$7F:98A6]	01
+[$7F:98A7]	12
+[$7F:98A8]	35
+[$7F:98A9]	93
+[$7F:98AA]	81
+[$7F:98AB]	6A
+[$7F:98AC]	4C
+[$7F:98AD]	03
+[$7F:98AE]	00
+[$7F:98AF]	00
+[$7F:98B0]	00
+[$7F:98B1]	4E
+[$7F:98B2]	80
+[$7F:98B3]	08
+[$7F:98B4]	08
+[$7F:98B5]	42
+[$7F:98B6]	02
+[$7F:98B8][$7F:98B7]	0AC1
+;[$7F:98B9]～[$7F:98C0]ループ1回目
+[$7F:98B9]	01
+[$7F:98BB]	12
+[$7F:98BA]	36
+[$7F:98BC]	5F
+[$7F:98BD]	01
+[$7F:98BE]	12
+[$7F:98BF]	35
+[$7F:98C0]	5F
+;[$7F:98B9]～[$7F:98C0]ループ2回目
+[$7F:98B9]	01
+[$7F:98BB]	12
+[$7F:98BA]	36
+[$7F:98BC]	5F
+[$7F:98BD]	01
+[$7F:98BE]	12
+[$7F:98BF]	35
+[$7F:98C0]	5F
+;ループ終わり
+[$7F:98C1]	42 
+[$7F:98C2]	04 
+[$7F:98C4][$7F:98C3]	0ACF
+;[$7F:98C5]～[$7F:98CE]ループ1回目
+[$7F:98C5]	01
+[$7F:98C6]	12
+[$7F:98C7]	36
+[$7F:98C8]	40
+[$7F:98C9]	01
+[$7F:98CA]	01
+[$7F:98CB]	12
+[$7F:98CC]	35
+[$7F:98CD]	40
+[$7F:98CE]	01
+;[$7F:98C5]～[$7F:98CE]ループ2回目
+[$7F:98C5]	01
+[$7F:98C6]	12
+[$7F:98C7]	36
+[$7F:98C8]	40
+[$7F:98C9]	01
+[$7F:98CA]	01
+[$7F:98CB]	12
+[$7F:98CC]	35
+[$7F:98CD]	40
+[$7F:98CE]	01
+;[$7F:98C5]～[$7F:98CE]ループ3回目
+[$7F:98C5]	01
+[$7F:98C6]	12
+[$7F:98C7]	36
+[$7F:98C8]	40
+[$7F:98C9]	01
+[$7F:98CA]	01
+[$7F:98CB]	12
+[$7F:98CC]	35
+[$7F:98CD]	40
+[$7F:98CE]	01
+;[$7F:98C5]～[$7F:98CE]ループ4回目
+[$7F:98C5]	01
+[$7F:98C6]	12
+[$7F:98C7]	36
+[$7F:98C8]	40
+[$7F:98C9]	01
+[$7F:98CA]	01
+[$7F:98CB]	12
+[$7F:98CC]	35
+[$7F:98CD]	40
+[$7F:98CE]	01
+;ループ終わり
+[$7F:98CF]	EF 
+[$7F:98D0]	00 
+;「心を読む」共通処理1ここまで
+[$7F:BBB9][$7F:BBBA][$7F:BBBB]	C5 AA 20
+;-----Aボタンなどでセリフ消す-----
+[$7F:BBBC][$7F:BBBD]	45 1F
+;アドレス指定 LDY $8E00,x[$7F:8E3F][$7F:8E3E] Y:0AD1
+;「心を読む」共通処理2
+[$7F:98D1]	DC 
+[$7F:98D2]	EF 
+[$7F:98D3]	4E 
+[$7F:98D4]	80 
+[$7F:98D5]	00 
+[$7F:98D6]	00 
+[$7F:98D7]	4D
+[$7F:98D8]	01
+[$7F:98D9]	12 
+[$7F:98DA]	00
+[$7F:98DB]	00
+;「心を読む」共通処理2ここまで
+[$7F:BBBE]	00
+</pre></div>
+
+<p><code>[$7F:BBBB]</code>までがセリフ表示で、<code>[$7F:BBBC]</code>からはAボタンなどでセリフウィンドウを閉じた後処理。<br>
+つまり、<code>[$7F:BBBC]</code>以降は、「心を読む」のセリフウィンドウを消したり、固定色処理を戻すなどに対応しているはずである。</p>
+
+<p>きちんとサブルーチンを見ない限り、これだけだと「何かしらのループ処理をしている」などしかわからない。<br>
+とりあえず確実なのは、効果音ID<span class="formula">$6A</span>（アキラの超能力音）を鳴らす処理がどこかであるはず、ということだ。<br>
+その処理はおそらくここだろう。</p>
+
+<div class="code-container"><pre>
+[$7F:98AA]	81
+[$7F:98AB]	6A
+</pre></div>
+
+<p>サブルーチンを見ると、確かにサウンド処理へ飛んでいる。<br>
+つまり、サウンドドライバファンクションの<span class="formula">$18 xx yy</span> （効果音ID<span class="formula">$00</span>～<span class="formula">$FF</span> 演奏開始）へ飛ぶ。<br>
+<span class="formula">$18 xx yy</span>の<span class="formula">yy</span>は音のパン（音の定位）設定だが、<span class="formula">$80</span>で固定。つまり中央位置で固定であり、</p>
+
+<p>スクリプトコマンド<span class="formula">$81 xx</span>は、音のパン設定<span class="formula">$80</span>で効果音ID<span class="formula">xx</span>を演奏する。</p>
+
+<p>という処理だということがわかった。</p>
+
+<div class="code-container"><pre>
+$C0/2F15 BRL $EC89  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+$C0/1BA1 LDA $00022E[$00:022E]   ;Aに[$00:022E]をロード
+$C0/1BA5 CMP #$02                ;Aと$02を減算比較（ステータスレジスタ変更のみ）
+$C0/1BA7 BNE $06    [$1BAF]      ;ゼロフラグが立っていないとき[$1BAF]分岐
+$C0/1BAF LDA $000203[$00:0203]   ;Aに[$00:0203]をロード
+$C0/1BB3 BNE $0E    [$1BC3]      ;ゼロフラグが立っていないとき[$1BC3]分岐
+$C0/1BB5 LDA $000214[$00:0214]   ;Aに[$00:0214]をロード
+$C0/1BB9 BNE $41    [$1BFC]      ;ゼロフラグが立っていないとき[$1BFC]分岐
+$C0/1BBB LDA $00021A[$00:021A]   ;Aに[$00:021A]をロード
+$C0/1BBF BNE $08    [$1BC9]      ;ゼロフラグが立っていないとき[$1BC9]分岐
+$C0/1BC1 BRA $58    [$1C1B]      ;フラグにかかわりなく常に分岐[$1C1B]
+$C0/1C1B LDA #$00                ;Aに$00をロード
+$C0/1C1D XBA                     ;Aレジスタの上位バイトと下位バイトを交換
+$C0/1C1E LDA $8E00,y[$7F:98AA]   ;Aに[$7F:98AA]をロード 81
+$C0/1C21 STA $30    [$00:0030]   ;Aを[$00:0030]に書き込み
+$C0/1C23 INY                     ;Yをインクリメント +1
+$C0/1C24 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/1C26 ASL A                   ;Aを算術左シフト *2
+$C0/1C27 TAX                     ;Aの値をXレジスタに転送
+$C0/1C28 SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/1C2A JMP ($429F,x)[$C0:1CDC] ;[$C0:1CDC]へジャンプ(レジスタをスタックに積まない)
+$C0/1CDC LDA $8E00,y[$7F:98AB]   ;Aに[$7F:98AB]をロード 6A
+$C0/1CDF STA $30    [$00:0030]   ;Aを[$00:0030]に書き込み
+$C0/1CE1 JSR $1183  [$C0:1183]   ;[$C0:1183]へジャンプ
+
+$C0/1183 LDA #$80                ;Aに$80をロード
+$C0/1185 STA $31    [$00:0031]   ;Aを[$00:0031]に書き込み
+$C0/1187 STA $000A63[$00:0A63]   ;Aを[$00:0A63]に書き込み
+$C0/118B LDA #$18                ;Aに$18をロード
+$C0/118D BRL $013F  [$12CF]      ;フラグにかかわりなく常に分岐[$12CF]
+$C0/12CF LDX #$1D00              ;Xに$1D00をロード
+$C0/12D2 STA $00,x  [$00:1D00]   ;Aを[$00:1D00]に書き込み $18
+$C0/12D4 LDA $30    [$00:0030]   ;Aに[$00:0030]をロード $6A
+$C0/12D6 STA $01,x  [$00:1D01]   ;Aを[$00:1D01]に書き込み $6A
+$C0/12D8 LDA $31    [$00:0031]   ;Aに[$00:0031]をロード $80
+$C0/12DA STA $02,x  [$00:1D02]   ;Aを[$00:1D02]に書き込み
+$C0/12DC LDA $70    [$00:0070]   ;Aに[$00:0070]をロード
+$C0/12DE CMP #$01                ;Aと$01を減算比較（ステータスレジスタ変更のみ）
+$C0/12E0 BEQ $04    [$12E6]      ;ゼロフラグが立っているとき[$12E6]分岐
+$C0/12E2 JSL $C30004[$C3:0004]   ;[$C3:0004]へジャンプ サウンド処理へ
+</pre></div>
+
+<p>ではその直前の</p>
+
+<div class="code-container"><pre>
+[$7F:98A6]	01
+[$7F:98A7]	12
+[$7F:98A8]	35
+[$7F:98A9]	93
+</pre></div>
+
+<p>は、何だろうか。<br>
+ここが「心を読む」の最初の処理のはずだ。<br>
+効果音以外での変化は、アキラのスプライト処理か、固定色関係の処理での背景色変えあたりのはず。</p>
+
+<p>結論を言えば、<code>[$7F:98A6]</code>～<code>[$7F:98A8]</code>がアキラのスプライト処理である。<br>
+コマンド<span class="formula">$01</span>以降はスプライト番号を指定して、そのキャラに対し何かしらをさせる（スプライト変更、移動、諸々）を行うコマンド。<br>
+コマンド<span class="formula">$01</span>～<span class="formula">$04</span>はパーティメンバー4キャラに対応していて、コマンド<span class="formula">$01</span>は主人公、つまり近未来編ならアキラに対する処理である。<br>
+コマンド<span class="formula">$01</span>～05はジャンプ先が共通で、<code><span class="r">$C0/382E</span></code>に進むのだが、引数xxの処理は以下のようになっている。</p>
+
+<div class="code-container"><pre>
+$C0/382E DEC $30    [$00:0030]   ;[$00:0030]をデクリメント -1
+$C0/3830 STZ $31    [$00:0031]   ;[$00:0031]に$00を書き込み
+$C0/3832 LDA $30    [$00:0030]   ;Aに[$00:0030]をロード
+$C0/3834 CMP #$02                ;Aと$02を減算比較（ステータスレジスタ変更のみ）
+$C0/3836 BCC $4D    [$3885]      ;キャリーフラグが立っていないとき[$3885]分岐
+$C0/3885 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/3887 LDA $30    [$00:0030]   ;Aに[$00:0031][$00:0030]をロード　0000
+$C0/3889 ASL A                   ;Aを算術左シフト *2
+$C0/388A ASL A                   ;Aを算術左シフト *2
+$C0/388B CLC                     ;キャリーフラグクリア
+$C0/388C ADC $30    [$00:0030]   ;A + [$00:0030]
+$C0/388E CLC                     ;キャリーフラグクリア
+$C0/388F ADC #$1310              ;A + $1310
+$C0/3892 STA $32    [$00:0032]   ;Aを[$00:0033][$00:0032]に書き込み
+$C0/3894 LDA $8E00,y[$7F:98A7]   ;Aに[$7F:98A8][$7F:98A7]をロード　3512
+$C0/3897 AND #$00FF              ;Aと$00FFで論理積
+$C0/389A STA $36    [$00:0036]   ;Aを[$00:0037][$00:0036]に書き込み　0012
+$C0/389C ASL A                   ;Aを算術左シフト *2　A:0024
+$C0/389D TAX                     ;Aの値をXレジスタに転送
+$C0/389E SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/38A0 INY                     ;Yをインクリメント +1
+$C0/38A1 JMP ($449F,x)[$C0:39F1] ;[$C0:39F1]へジャンプ(レジスタをスタックに積まない)
+</pre></div>
+
+<p>最終的に<code>JMP ($449F,x)</code>でジャンプするが、<code>x</code>は引数<span class="formula">xx*2</span>である、ということがわかる。<br>
+後々でパーティメンバー以外のキャラのスプライト処理とも合流するのだが、結局どうなるかというと、引数yyのスプライト番号に表示変更する。<br>
+このスプライト番号というのがちょっとややこしくて、OBJマップデータ08のスプライト番号指定方法とは異なる。<br>
+OBJマップデータ08は下図のような値で指定していた。</p>
+
+<div class="modal-set">
+	<div class="imgbox"><a href="img/vram_OBJ_fno.png" class="modal-link">
+		<img src="img/vram_OBJ_fno.png" alt="スプライト配置" class="thumbnail"><span class="imgboxico"><img alt="zoom_in" src="../icon/mark_zoom_in.svg" width="24px"></span></a>
+	</div>
+</div>
+
+<p>今回の引数yyは<code>[$7F:98A8]</code>(<span class="formula">$35</span>)だが、上図の<span class="formula">$35</span>ではない。<br>
+左上位置から<span class="formula">$00</span>と値を振るのは同じなのだが、2列目以降は<span class="formula">$08</span>, <span class="formula">$09</span>, <span class="formula">$0A</span>, <span class="formula">$0B</span>……と、順にナンバリングされる。（わかりやすいといえばわかりやすいが）<br>
+なので、引数yyで指定している<span class="formula">$35</span>は、上図でいえば<span class="formula">$65</span>の位置にあたる。<br>
+スプライト<span class="formula">$35</span>番が超能力ポーズのアキラで、その次の36番は超能力ポーズのアニメーション時（目が光っている）。</p>
+
+<p>ということで、コマンド<span class="formula">$01 12 yy</span>は、</p>
+
+<p>パーティメンバー1番目（主人公）のスプライトを、スプライト番号yyに変更する。</p>
+
+<p>である、ということがわかった。<br>
+引数xxにより様々な行動を行えるが、どれが何なのかはここでは横に置く。</p>
+
+<p>さて、コマンド<span class="formula">$01 12 35</span>（<code>[$7F:98A6]</code>～<code>[$7F:98A8]</code>）の後、</p>
+
+<div class="code-container"><pre>
+[$7F:98A9]	93
+</pre></div>
+
+<p>は、何だろうか。<br>
+振り返ってみると、同じくコマンド<span class="formula">$01 12 35</span>や、コマンド<span class="formula">$01 12 36</span>の後に、コマンド<span class="formula">$93</span>や、コマンド<span class="formula">$5F</span>などが挟まっている。<br>
+サブルーチンを見ると、コマンド<span class="formula">$93</span>やコマンド<span class="formula">$5F</span>は共通処理へつながっていることがわかる。<br>
+<code><span class="r">$C0/2F0E</span></code>～<code><span class="r">$C0/2F26</span></code>は以下のようになっていて、コマンド<span class="formula">$40</span>, <span class="formula">$5E</span>, <span class="formula">$5F</span>, <span class="formula">$93</span>, <span class="formula">$96</span>がすべて<code><span class="r">$C0/2F12</span></code>につながっており、<code><span class="r">$C0/40E0</span></code>にジャンプすることがわかる。<br>
+実は、これらの処理はすべて、<code>A</code>レジスタに読み込んだ値のフレーム数だけ、次処理まで待機するという、待機タイマーなのである。</p>
+
+<div class="code-container"><pre>
+;コマンド$40
+$C0/2F0E LDA $8E00,y[$7F:99A6]   ;Aに[$7F:99A6]をロード
+$C0/2F11 INY                     ;Yをインクリメント +1
+;コマンド$5E～$5F処理合流
+$C0/2F12 JSR $40E0  [$C0:40E0]   ;[$C0:40E0]へジャンプ
+$C0/2F15 BRL $EC89  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+
+;コマンド$5E
+$C0/2F18 LDA #$78                ;Aに$78をロード（120）
+$C0/2F1A BRA $F6    [$2F12]      ;フラグにかかわりなく常に分岐[$2F12]
+
+;コマンド$5F
+$C0/2F1C LDA #$02                ;Aに$02をロード（02）
+$C0/2F1E BRA $F2    [$2F12]      ;フラグにかかわりなく常に分岐[$2F12]
+
+;コマンド$93
+$C0/2F20 LDA #$1E                ;Aに$1Eをロード（30）
+$C0/2F22 BRA $EE    [$2F12]      ;フラグにかかわりなく常に分岐[$2F12]
+
+;コマンド$96
+$C0/2F24 LDA #$3C                ;Aに$3Cをロード（60）
+$C0/2F26 BRA $EA    [$2F12]      ;フラグにかかわりなく常に分岐[$2F12]
+</pre></div>
+
+<p>整理してみると、以下のようになる。</p>
+
+<table>
+<thead>
+	<tr><th>コマンド</th><th>待機時間（フレーム）</th></tr>
+</thead>
+<tbody>
+	<tr><td><span class="formula">$40</span></td><td>引数xx</td></tr>
+	<tr><td><span class="formula">$5E</span></td><td><span class="formula">$78</span><br>（<span class="formula">120</span>フレーム, <span class="formula">2</span>秒）</td></tr>
+	<tr><td><span class="formula">$5F</span></td><td><span class="formula">$02</span><br>（<span class="formula">02</span>フレーム）</td></tr>
+	<tr><td><span class="formula">$93</span></td><td><span class="formula">$1E</span><br>（<span class="formula">30</span>フレーム, <span class="formula">0.5</span>秒）</td></tr>
+	<tr><td><span class="formula">$96</span></td><td><span class="formula">$3C</span><br>（<span class="formula">60</span>フレーム, <span class="formula">1</span>秒）</td></tr>
+</tbody>
+</table>
+
+<p>コマンド<span class="formula">$40</span>のみ引数xxが設定可能で、好きなフレーム数が設定できるようになっているが、他のコマンドは引数なしでフレーム数が設定済み。<br>
+と、いうことは、</p>
+
+<div class="code-container"><pre>
+[$7F:98A6][$7F:98A7][$7F:98A8] 01 12 35 ;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$35に変更
+[$7F:98A9]                     93       ;$1Eフレーム（0.5秒）待機
+[$7F:98AA][$7F:98AB]           81 6A    ;効果音ID$6A演奏
+</pre></div>
+
+<p>アキラのスプライトを変更してから0.5秒待機した後に続きの処理（効果音以降）を行え、という意味になる。<br>
+これで、スプライト変更後の</p>
+
+<div class="code-container"><pre>
+[$7F:98BC]	5F
+</pre></div>
+
+<p>や、</p>
+
+<div class="code-container"><pre>
+[$7F:98CD][$7F:98CE]	40 01
+</pre></div>
+
+<p>の意味が判明した。<br>
+スプライト変更タイミングの切り替え時間だったのである。<br>
+よく画面を見ているとチカチカして切り替わっているように見えてはいるが、1フレームや2フレームというわずかな時間での切り替えだったのだ。</p>
+
+<p>その切り替えがループ処理されていることがわかるが、これはループ処理前後のコマンドを見ると、どれなのかがわかる。</p>
+
+<div class="code-container"><pre>
+[$7F:98B5]	42
+[$7F:98B6]	02
+[$7F:98B8][$7F:98B7]	0AC1
+;[$7F:98B9]～[$7F:98C0]ループ1回目
+[$7F:98B9][$7F:98BB][$7F:98BA]	01 12 36	;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$36に変更
+[$7F:98BC]	5F	;$02フレーム待機
+[$7F:98BD][$7F:98BE][$7F:98BF]	01 12 35	;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$35に変更
+[$7F:98C0]	5F	;$02フレーム待機
+;[$7F:98B9]～[$7F:98C0]ループ2回目
+[$7F:98B9][$7F:98BB][$7F:98BA]	01 12 36	;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$36に変更
+[$7F:98BC]	5F	;$02フレーム待機
+[$7F:98BD][$7F:98BE][$7F:98BF]	01 12 35	;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$35に変更
+[$7F:98C0]	5F	;$02フレーム待機
+;ループ終わり
+</pre></div>
+
+<p>この中で、</p>
+
+<div class="code-container"><pre>
+[$7F:98B5]	42
+[$7F:98B6]	02
+[$7F:98B8][$7F:98B7]	0AC1
+</pre></div>
+
+<p>に注目である。<br>
+ループ処理コマンドが<span class="formula">$42</span>で、引数xxがループ回数、引数yyyy（2バイト値）がループ終了前の<code>Y</code>レジスタである。<br>
+つまり、</p>
+
+<p><span class="formula">$8E00,y = $8E00 + yyyy</span><br>
+<span class="formula">= $8E00 + <code>[$7F:98B8]</code><code>[$7F:98B7]</code>($0AC1)</span><br>
+<span class="formula">= $98C1</span></p>
+
+<p><code>$7F:98C1</code>の前までがループ処理部分である。<br>
+と、いうことになる。</p>
+
+<p>その直後もループ処理指定で、</p>
+
+<div class="code-container"><pre>
+[$7F:98C1]	42 
+[$7F:98C2]	04 
+[$7F:98C4][$7F:98C3]	0ACF
+</pre></div>
+
+<p>ループ回数<span class="formula">$04</span>、<span class="formula">$8E00 + $0ACF = $98CF</span></p>
+
+<p><code>$7F:98CF</code>の前までがループ処理部分である。</p>
+
+<p>かなり判明してきたが、</p>
+
+<div class="code-container"><pre>
+[$7F:98AC]	4C
+[$7F:98AD]	03
+[$7F:98AE]	00
+[$7F:98AF]	00
+[$7F:98B0]	00
+[$7F:98B1]	4E
+[$7F:98B2]	80
+[$7F:98B3]	08
+[$7F:98B4]	08
+</pre></div>
+
+<p>効果音処理の直後のここがわかっていない。<br>
+実際の処理を見てみる。<br>
+<code>[$7F:98AC]</code>～の処理は以下。</p>
+
+<div class="code-container"><pre>
+$C0/1CE4 INY                     ;Yをインクリメント +1
+$C0/1CE5 BRL $FEB9  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+$C0/1BA1 LDA $00022E[$00:022E]   ;Aに[$00:022E]をロード
+$C0/1BA5 CMP #$02                ;Aと$02を減算比較（ステータスレジスタ変更のみ）
+$C0/1BA7 BNE $06    [$1BAF]      ;ゼロフラグが立っていないとき[$1BAF]分岐
+$C0/1BAF LDA $000203[$00:0203]   ;Aに[$00:0203]をロード
+$C0/1BB3 BNE $0E    [$1BC3]      ;ゼロフラグが立っていないとき[$1BC3]分岐
+$C0/1BB5 LDA $000214[$00:0214]   ;Aに[$00:0214]をロード
+$C0/1BB9 BNE $41    [$1BFC]      ;ゼロフラグが立っていないとき[$1BFC]分岐
+$C0/1BBB LDA $00021A[$00:021A]   ;Aに[$00:021A]をロード
+$C0/1BBF BNE $08    [$1BC9]      ;ゼロフラグが立っていないとき[$1BC9]分岐
+$C0/1BC1 BRA $58    [$1C1B]      ;フラグにかかわりなく常に分岐[$1C1B]
+$C0/1C1B LDA #$00                ;Aに$00をロード
+$C0/1C1D XBA                     ;Aレジスタの上位バイトと下位バイトを交換
+$C0/1C1E LDA $8E00,y[$7F:98AC]   ;Aに[$7F:98AC]をロード　4C
+$C0/1C21 STA $30    [$00:0030]   ;Aを[$00:0030]に書き込み
+$C0/1C23 INY                     ;Yをインクリメント +1
+$C0/1C24 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/1C26 ASL A                   ;Aを算術左シフト *2
+$C0/1C27 TAX                     ;Aの値をXレジスタに転送
+$C0/1C28 SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/1C2A JMP ($429F,x)[$C0:302B] ;[$C0:302B]へジャンプ(レジスタをスタックに積まない)
+$C0/302B LDA $8E00,y[$7F:98AD]   ;Aに[$7F:98AD]をロード　03
+$C0/302E STA $000A04[$00:0A04]   ;Aを[$00:0A04]に書き込み
+$C0/3032 LDA $8E01,y[$7F:98AE]   ;Aに[$7F:98AE]をロード　00
+$C0/3035 STA $000A05[$00:0A05]   ;Aを[$00:0A05]に書き込み
+$C0/3039 LDA $8E02,y[$7F:98AF]   ;Aに[$7F:98AF]をロード　00
+$C0/303C STA $000A06[$00:0A06]   ;Aを[$00:0A06]に書き込み
+$C0/3040 LDA $8E03,y[$7F:98B0]   ;Aに[$7F:98B0]をロード　00
+$C0/3043 STA $000A07[$00:0A07]   ;Aを[$00:0A07]に書き込み
+$C0/3047 PHY                     ;Yレジスタをスタックへプッシュ
+$C0/3048 PHB                     ;DBレジスタをスタックにプッシュ
+$C0/3049 LDA #$00                ;Aに$00をロード
+$C0/304B PHA                     ;Aレジスタをスタックにプッシュ
+$C0/304C PLB                     ;DBレジスタにスタックからプル
+$C0/304D JSR $4104  [$C0:4104]   ;[$C0:4104]へジャンプ
+</pre></div>
+
+<p><code>[$7F:98AC]</code>、つまりコマンド<span class="formula">$4C</span>は、引数を4個取っていて、</p>
+
+<table>
+<thead>
+	<tr><th>引数</th><th>値</th><th>書き込み先アドレス</th></tr>
+</thead>
+<tbody>
+	<tr><td><code>[$7F:98AD]</code></td><td><span class="formula">$03</span></td><td><code>[$00:0A04]</code></td></tr>
+	<tr><td><code>[$7F:98AE]</code></td><td><span class="formula">$00</span></td><td><code>[$00:0A05]</code></td></tr>
+	<tr><td><code>[$7F:98AF]</code></td><td><span class="formula">$00</span></td><td><code>[$00:0A06]</code></td></tr>
+	<tr><td><code>[$7F:98B0]</code></td><td><span class="formula">$00</span></td><td><code>[$00:0A07]</code></td></tr>
+</tbody>
+</table>
+
+<p>既に<span class="tri"><a href="colormath2.html">固定色処理</a></span>で紹介した、<code><span class="r">$C0/302B</span></code>～の処理にジャンプし、<code>[$00:0A04]</code>～<code>[$00:0A07]</code>に引数<span class="formula">4</span>バイトが書き込まれた。<br>
+つまり、これらの値はこの後、I/Oレジスタへ書き込まれて固定色処理となるはず。<br>
+更に、その直後に<code>[$7F:98B1]</code>～の処理があるので合わせて紹介する。</p>
+
+<div class="code-container"><pre>
+$C0/0E66 LDA $0A48  [$00:0A48]   ;Aに[$00:0A48]をロード
+$C0/0E69 BNE $1D    [$0E88]      ;ゼロフラグが立っていないとき[$0E88]分岐
+$C0/0E6B LDA $0140  [$00:0140]   ;Aに[$00:0140]をロード
+$C0/0E6E STA $212C  [$00:212C]   ;Aを[$00:212C]に書き込み
+$C0/0E71 LDA $0141  [$00:0141]   ;Aに[$00:0141]をロード
+$C0/0E74 STA $212D  [$00:212D]   ;Aを[$00:212D]に書き込み
+$C0/0E77 LDA $0A04  [$00:0A04]   ;Aに[$00:0A04]をロード
+$C0/0E7A BNE $3D    [$0EB9]      ;ゼロフラグが立っていないとき[$0EB9]分岐
+$C0/0EB9 STA $2131  [$00:2131]   ;Aを[$00:2131]に書き込み
+$C0/0EBC STZ $2130  [$00:2130]   ;[$00:2130]に$00を書き込み
+$C0/0EBF LDA $0A05  [$00:0A05]   ;Aに[$00:0A05]をロード
+$C0/0EC2 ORA #$80                ;Aと$80で論理和
+$C0/0EC4 STA $2132  [$00:2132]   ;Aを[$00:2132]に書き込み
+$C0/0EC7 LDA $0A06  [$00:0A06]   ;Aに[$00:0A06]をロード
+$C0/0ECA ORA #$40                ;Aと$40で論理和
+$C0/0ECC STA $2132  [$00:2132]   ;Aを[$00:2132]に書き込み
+$C0/0ECF LDA $0A07  [$00:0A07]   ;Aに[$00:0A07]をロード
+$C0/0ED2 ORA #$20                ;Aと$20で論理和
+$C0/0ED4 STA $2132  [$00:2132]   ;Aを[$00:2132]に書き込み
+$C0/0ED7 RTS                     ;サブルーチン戻り
+
+$C0/3053 PLB                     ;DBレジスタにスタックからプル
+$C0/3054 PLY                     ;Yレジスタにスタックからプル
+$C0/3055 INY                     ;Yをインクリメント +1
+$C0/3056 INY                     ;Yをインクリメント +1
+$C0/3057 INY                     ;Yをインクリメント +1
+$C0/3058 INY                     ;Yをインクリメント +1
+$C0/3059 BRL $EB45  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+$C0/1BA1 LDA $00022E[$00:022E]   ;Aに[$00:022E]をロード
+$C0/1BA5 CMP #$02                ;Aと$02を減算比較（ステータスレジスタ変更のみ）
+$C0/1BA7 BNE $06    [$1BAF]      ;ゼロフラグが立っていないとき[$1BAF]分岐
+$C0/1BAF LDA $000203[$00:0203]   ;Aに[$00:0203]をロード
+$C0/1BB3 BNE $0E    [$1BC3]      ;ゼロフラグが立っていないとき[$1BC3]分岐
+$C0/1BB5 LDA $000214[$00:0214]   ;Aに[$00:0214]をロード
+$C0/1BB9 BNE $41    [$1BFC]      ;ゼロフラグが立っていないとき[$1BFC]分岐
+$C0/1BBB LDA $00021A[$00:021A]   ;Aに[$00:021A]をロード
+$C0/1BBF BNE $08    [$1BC9]      ;ゼロフラグが立っていないとき[$1BC9]分岐
+$C0/1BC1 BRA $58    [$1C1B]      ;フラグにかかわりなく常に分岐[$1C1B]
+$C0/1C1B LDA #$00                ;Aに$00をロード
+$C0/1C1D XBA                     ;Aレジスタの上位バイトと下位バイトを交換
+$C0/1C1E LDA $8E00,y[$7F:98B1]   ;Aに[$7F:98B1]をロード　4E
+$C0/1C21 STA $30    [$00:0030]   ;Aを[$00:0030]に書き込み
+$C0/1C23 INY                     ;Yをインクリメント +1
+$C0/1C24 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/1C26 ASL A                   ;Aを算術左シフト *2
+$C0/1C27 TAX                     ;Aの値をXレジスタに転送
+$C0/1C28 SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/1C2A JMP ($429F,x)[$C0:3070] ;[$C0:3070]へジャンプ(レジスタをスタックに積まない)
+$C0/3070 LDA $8E00,y[$7F:98B2]   ;Aに[$7F:98B2]をロード　80
+$C0/3073 STA $26    [$00:0026]   ;Aを[$00:0026]に書き込み
+$C0/3075 AND #$7F                ;Aと$7Fで論理積
+$C0/3077 STA $00014A[$00:014A]   ;Aを[$00:014A]に書き込み
+$C0/307B LDA $8E01,y[$7F:98B3]   ;Aに[$7F:98B3]をロード　08
+$C0/307E STA $00014B[$00:014B]   ;Aを[$00:014B]に書き込み
+$C0/3082 LDA $8E02,y[$7F:98B4]   ;Aに[$7F:98B4]をロード　08
+$C0/3085 STA $00014C[$00:014C]   ;Aを[$00:014C]に書き込み
+$C0/3089 PHY                     ;Yレジスタをスタックへプッシュ
+$C0/308A PHB                     ;DBレジスタをスタックにプッシュ
+$C0/308B LDA #$00                ;Aに$00をロード
+$C0/308D PHA                     ;Aレジスタをスタックにプッシュ
+$C0/308E PLB                     ;DBレジスタにスタックからプル
+$C0/308F JSR $CFE2  [$C0:CFE2]   ;[$C0:CFE2]へジャンプ
+
+$C0/CFE2 LDA #$20                ;Aに$20をロード
+$C0/CFE4 STA $0109  [$00:0109]   ;Aを[$00:0109]に書き込み
+$C0/CFE7 JSR $D037  [$C0:D037]   ;[$C0:D037]へジャンプ
+</pre></div>
+
+<p>まず、<code><span class="r">$C0/0E66</span></code>～<code><span class="r">$C0/0ED7</span></code>だが、</p>
+
+<table>
+<thead>
+	<tr><th>引数</th><th>値</th><th>書き込み先アドレス</th><th>I/Oレジスタ</th></tr>
+</thead>
+<tbody>
+	<tr><td><code>[$7F:98AD]</code></td><td><span class="formula">$03</span></td><td><code>[$00:0A04]</code></td><td><code>[$00:2131]</code></td></tr>
+	<tr><td><code>[$7F:98AE]</code></td><td><span class="formula">$00</span></td><td><code>[$00:0A05]</code></td><td><code>[$00:0A05]</code> &#x7c; <span class="formula">$80</span> = <span class="formula">$80</span> → <code>[$00:2132]</code></td></tr>
+	<tr><td><code>[$7F:98AF]</code></td><td><span class="formula">$00</span></td><td><code>[$00:0A06]</code></td><td><code>[$00:0A06]</code> &#x7c; <span class="formula">$40</span> = <span class="formula">$40</span> → <code>[$00:2132]</code></td></tr>
+	<tr><td><code>[$7F:98B0]</code></td><td><span class="formula">$00</span></td><td><code>[$00:0A07]</code></td><td><code>[$00:0A07]</code> &#x7c; <span class="formula">$20</span> = <span class="formula">$20</span> → <code>[$00:2132]</code></td></tr>
+</tbody>
+</table>
+
+<p>ここはカラーマス制御レジスタCGADSUB<code>[$00:2131]</code>と、サブスクリーン固定色COLDATA<code>[$00:2132]</code>3度書きの処理である。<br>
+実質<code>[$00:2131]</code>に<span class="formula">$03</span>(<span class="formula">%0000 0011</span>)を書き込む処理になっている。<br>
+<code>$00:2131</code>について復習だが、</p>
+
+<ul>
+	<li>Bit7：固定色処理で色を加算(<span class="formula">0</span>)/減算(<span class="formula">1</span>)</li>
+	<li>Bit6：ハーフカラーマス設定（<code>$00:2130</code>でも設定が必要）</li>
+	<li>Bit5～0：上の桁から順に、Backdrop/OBJ/BG4/BG3/BG2/BG1にカラーマス処理をするかどうか(<span class="formula">0=Off, 1=On</span>)</li>
+</ul>
+
+<p>なので、「固定色処理で色を加算(<span class="formula">0</span>)」かつ、有効なのは「BG2とBG1」である。<br>
+また、<code>[$7F:98AE]</code>～<code>[$7F:98B0]</code>がすべて<span class="formula">$00</span>ということは、初期時点で固定色処理をしていない。<br>
+まとめると、コマンド<span class="formula">$4C</span>は固定色またはカラーマス処理用初期設定である。<br>
+今回の設定だと、BG3（セリフウィンドウ）やOBJ（スプライト）には、この後の固定色処理がかからない。<br>
+対象は背景（BG1とBG2）だけである。</p>
+
+<p>ポイントは、この後の<code><span class="r">$C0/3053</span></code>～<code><span class="r">$C0/308F</span></code>と、さらにその後の<code><span class="r">$C0/CFE2</span></code>～<code><span class="r">$C0/CFE7</span></code>で<code>[$00:0109]</code>に書き込まれた<span class="formula">$20</span>である。</p>
+
+<table>
+<thead>
+	<tr><th>引数</th><th>値</th><th>書き込み先アドレス</th></tr>
+</thead>
+<tbody>
+	<tr><td><code>[$7F:98B2]</code></td><td><span class="formula">$80</span></td><td><code>[$00:0026]</code><br><span class="formula">$80</span> &amp; <span class="formula">$7F</span> = <span class="formula">$00</span> → <code>[$00:014A]</code></td></tr>
+	<tr><td><code>[$7F:98B3]</code></td><td><span class="formula">$08</span></td><td><code>[$00:014B]</code></td></tr>
+	<tr><td><code>[$7F:98B4]</code></td><td><span class="formula">$08</span></td><td><code>[$00:014C]</code></td></tr>
+</tbody>
+</table>
+
+<p>このように値が入った。<br>
+非常に大雑把にいえば、</p>
+
+<table>
+<thead>
+	<tr><th>色</th><th>輝度初期値</th><th>輝度変化後</th></tr>
+</thead>
+<tbody>
+	<tr><td>B（青）</td><td><code>[$00:0A05]</code>:<span class="formula">$00</span></td><td><code>[$00:014A]</code>:<span class="formula">$00</span></td></tr>
+	<tr><td>G（緑）</td><td><code>[$00:0A06]</code>:<span class="formula">$00</span></td><td><code>[$00:014B]</code>:<span class="formula">$08</span></td></tr>
+	<tr><td>R（赤）</td><td><code>[$00:0A07]</code>:<span class="formula">$00</span></td><td><code>[$00:014C]</code>:<span class="formula">$08</span></td></tr>
+</tbody>
+</table>
+
+<p>に、<code>[$00:0109]</code>に書き込まれた<span class="formula">$20</span>フレームかけて少しずつ変化させていく、という処理なのである。<br>
+計算値は毎フレーム、<span class="formula">$20</span>, <span class="formula">$40</span>, <span class="formula">$80</span>と論理和を取った値を<code>[$00:2132]</code>に3度書きし、<code>[$00:0109]</code>をデクリメントして、最終的に<code>[$00:0109]</code>が<span class="formula">$00</span>になるまでループ処理という手順である。<br>
+これにより、<span class="formula">$20</span>フレームかけて滑らかに画面が黄色っぽくなる。これはG（緑）の輝度を<span class="formula">+$08</span>、R（赤）の輝度を<span class="formula">+$08</span>させた結果である。</p>
+
+<p>以上から、コマンド<span class="formula">4C</span>と<span class="formula">4E</span>は連続して使うことに意味があった、ということがわかる。</p>
+
+<div class="code-container"><pre>
+[$7F:98AC][$7F:98AD][$7F:98AE][$7F:98AF][$7F:98B0]	4C 03 00 00 00
+</pre></div>
+
+<dl>
+	<dt><span class="formula">4C ww xx yy zz</span> 固定色処理初期設定</dt>
+	<dd>ww: カラーマス制御レジスタCGADSUB<code>[$00:2131]</code>設定値<br>
+	xx: B（青）の輝度変更前初期値<br>
+	yy: G（緑）の輝度変更前初期値<br>
+	zz: R（赤）の輝度変更前初期値</dd>
+</dl>
+
+<div class="code-container"><pre>
+[$7F:98B1][$7F:98B2][$7F:98B3][$7F:98B4]	4E 80 08 08
+</pre></div>
+
+<dl>
+	<dt><span class="formula">4E xx yy zz</span>　20フレームかけて変更する固定色処理用設定</dt>
+	<dd>xx: B（青）の変更後輝度 &amp; <span class="formula">$80</span><br>
+	yy: G（緑）の変更後輝度<br>
+	zz: R（赤）の変更後輝度</dd>
+</dl>
+
+<p>変化させたということは、当然「心を読む」のセリフを閉じる時に、固定色を元に戻す処理もあるはずだ。<br>
+それが、</p>
+
+<div class="code-container"><pre>
+[$7F:98D3][$7F:98D4][$7F:98D5][$7F:98D6]	4E 80 00 00 
+[$7F:98D7]	4D
+</pre></div>
+
+<p>にあたる。<br>
+コマンド<span class="formula">$4E 80 00 00</span> は上処理から、BGRすべての輝度を<span class="formula">00</span>へと<span class="formula">20</span>フレームかけて変化させる（つまり元に戻す）処理だということがわかる。<br>
+最後のコマンド<span class="formula">$4D</span>だが、</p>
+
+<div class="code-container"><pre>
+$C0/1C1E LDA $8E00,y[$7F:98D7]   ;Aに[$7F:98D7]をロード　4D
+$C0/1C21 STA $30    [$00:0030]   ;Aを[$00:0030]に書き込み
+$C0/1C23 INY                     ;Yをインクリメント +1
+$C0/1C24 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/1C26 ASL A                   ;Aを算術左シフト *2
+$C0/1C27 TAX                     ;Aの値をXレジスタに転送
+$C0/1C28 SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/1C2A JMP ($429F,x)[$C0:305C] ;[$C0:305C]へジャンプ(レジスタをスタックに積まない)
+$C0/305C PHY                     ;Yレジスタをスタックへプッシュ
+$C0/305D PHB                     ;DBレジスタをスタックにプッシュ
+$C0/305E LDA #$00                ;Aに$00をロード
+$C0/3060 PHA                     ;Aレジスタをスタックにプッシュ
+$C0/3061 PLB                     ;DBレジスタにスタックからプル
+$C0/3062 STZ $0A04  [$00:0A04]   ;[$00:0A04]に$00を書き込み
+$C0/3065 JSR $4104  [$C0:4104]   ;[$C0:4104]へジャンプ
+</pre></div>
+
+<p><code>[$00:0A04]</code>に<span class="formula">$00</span>を書き込むことで、後に<code>[$00:2131]</code>に対し何かしらの処理を行う時用に初期化をした、ということになる。</p>
+
+<p>さて、残る謎は、</p>
+
+<div class="code-container"><pre>
+[$7F:98CF]	EF
+[$7F:98D2]	EF
+</pre></div>
+
+<p>このコマンド<span class="formula">$EF</span>であるが、処理を見ると、</p>
+
+<div class="code-container"><pre>
+$C0/1C1E LDA $8E00,y[$7F:98CF]   ;Aに[$7F:98CF]をロード
+$C0/1C21 STA $30    [$00:0030]   ;Aを[$00:0030]に書き込み
+$C0/1C23 INY                     ;Yをインクリメント +1
+$C0/1C24 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/1C26 ASL A                   ;Aを算術左シフト *2
+$C0/1C27 TAX                     ;Aの値をXレジスタに転送
+$C0/1C28 SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/1C2A JMP ($429F,x)[$C0:25A0] ;[$C0:25A0]へジャンプ(レジスタをスタックに積まない)
+$C0/25A0 LDA $0001D2[$00:01D2]   ;Aに[$00:01D2]をロード
+$C0/25A4 EOR #$01                ;Aと$01で排他的論理和XOR
+$C0/25A6 STA $0001D2[$00:01D2]   ;Aを[$00:01D2]に書き込み
+$C0/25AA BRL $F5F4  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+</pre></div>
+
+<p><span class="formula"><code>[$00:01D2]</code> = <code>[$00:01D2]</code> XOR $01</span></p>
+
+<p>という処理だけである。<br>
+<code>[$00:01D2]</code>自体は初期値<span class="formula">$00</span>で、上処理により、心を読んだ時に<span class="formula">$01</span>が入り、心を読むのを終えると<span class="formula">$00</span>に戻る。<br>
+実は<code>[$00:01D2]</code>に<span class="formula">$01</span>が入ると、「心を読む」時のカラーパレットをBG3に適用し、緑地に白色文字のウィンドウに変わる。<br>
+つまり、コマンド<span class="formula">$EF</span>はBG3（セリフウィンドウ）に対し、「心を読む」時のカラーパレットの適用切り替え処理を行うコマンドなのである。</p>
+
+<p>最後に、</p>
+
+<div class="code-container"><pre>
+[$7F:98D1]	DC 
+</pre></div>
+
+<p>だが、これはセリフウィンドウを消す処理である。</p>
+
+<div class="code-container"><pre>
+$C0/1C1E LDA $8E00,y[$7F:98D1]   ;Aに[$7F:98D1]をロード　DC
+$C0/1C21 STA $30    [$00:0030]   ;Aを[$00:0030]に書き込み
+$C0/1C23 INY                     ;Yをインクリメント +1
+$C0/1C24 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/1C26 ASL A                   ;Aを算術左シフト *2
+$C0/1C27 TAX                     ;Aの値をXレジスタに転送
+$C0/1C28 SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/1C2A JMP ($429F,x)[$C0:2194] ;[$C0:2194]へジャンプ(レジスタをスタックに積まない)
+$C0/2194 LDA $0001C1[$00:01C1]   ;Aに[$00:01C1]をロード
+$C0/2198 BEQ $16    [$21B0]      ;ゼロフラグが立っているとき[$21B0]分岐
+$C0/219A PHY                     ;Yレジスタをスタックへプッシュ
+$C0/219B PHB                     ;DBレジスタをスタックにプッシュ
+$C0/219C LDA #$00                ;Aに$00をロード
+$C0/219E PHA                     ;Aレジスタをスタックにプッシュ
+$C0/219F PLB                     ;DBレジスタにスタックからプル
+$C0/21A0 LDA $70    [$00:0070]   ;Aに[$00:0070]をロード
+$C0/21A2 CMP #$01                ;Aと$01を減算比較（ステータスレジスタ変更のみ）
+$C0/21A4 BEQ $03    [$21A9]      ;ゼロフラグが立っているとき[$21A9]分岐
+$C0/21A6 JSR $A996  [$C0:A996]   ;[$C0:A996]へジャンプ
+
+$C0/A996 STZ $01C0  [$00:01C0]   ;[$00:01C0]に$00を書き込み
+$C0/A999 STZ $01C1  [$00:01C1]   ;[$00:01C1]に$00を書き込み
+$C0/A99C JSR $0A8D  [$C0:0A8D]   ;[$C0:0A8D]へジャンプ
+</pre></div>
+
+<p><code>[$00:01C1]</code>に<span class="formula">$01</span>以上の何かしらの値が入っている時は吹き出しなどが表示されていることになり、<code><span class="r">$C0/A996</span></code>～にジャンプして<code>[$00:01C0]</code><code>[$00:01C1]</code>などに初期値<span class="formula">$00</span>を書き込むことで、削除処理へ進むことになる。</p>
+
+<p>以上で、「心を読む」のスクリプトコマンド処理がすべて判明したはずだ。<br>
+以下、前ページの「話す」も含め、65C816のサブルーチン風に整理して書いてみた。</p>
+
+<div class="code-container"><pre>
+$7F:BBAE 7F             ;心を読む用分岐　[$00:0201]に$00が入っていたらYレジスタ+2、$01が入っていたら次2バイト[$7F:BBAF][$7F:BBB0]($2DB7)をYレジスタへ
+;「話す」処理
+$7F:BBB1 C4 A1 20       ;スプライト番号$20にテキスト番号$1A1でテキスト表示 通常ウィンドウ 吹き出しはyy位置合わせ ウィンドウ位置可変
+$7F:BBB4 E1 33          ;シナリオ進行フラグ[$00:1233]に$01を書き込んでフラグON
+$7F:BBB6 00             ;サブルーチン戻り
+;「心を読む」処理
+$7F:BBB7 45 1E          ;$7F:8E00 + $1E *2（2バイト値）をYレジスタに読み出し、別サブルーチンへジャンプ Y:0AA6
+;「心を読む」共通処理1
+$7F:98A6 01 12 35       ;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$35に変更
+$7F:98A9 93             ;次の処理まで$1Eフレーム（30フレーム, 0.5秒）待機
+$7F:98AA 81 6A          ;効果音ID$6A演奏
+$7F:98AC 4C 03 00 00 00 ;固定色処理初期設定
+$7F:98B1 4E 80 08 08    ;20フレームかけて変更する固定色処理用設定
+$7F:98B5 42 02 0AC1     ;ループ処理指示　回数2回　ループ終了前のYレジスタ0AC1
+;ループ処理（2回）開始
+$7F:98B9 01 12 36       ;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$36に変更
+$7F:98BC 5F             ;次の処理まで$02フレーム待機
+$7F:98BD 01 12 35       ;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$35に変更
+$7F:98C0 5F             ;次の処理まで$02フレーム待機
+;ループここまで
+$7F:98C1 42 04 0ACF     ;ループ処理指示　回数4回　ループ終了前のYレジスタ0ACF
+;ループ処理（7回）開始
+$7F:98C5 01 12 36       ;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$36に変更
+$7F:98C8 40 01          ;次の処理まで$01フレーム待機
+$7F:98CA 01 12 35       ;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$35に変更
+$7F:98CD 40 01          ;次の処理まで$01フレーム待機
+;ループここまで
+$7F:98CF EF             ;[$00:01D2] XOR $01で「心を読む」時のカラーパレットの適用切り替え
+$7F:98D0 00             ;サブルーチン戻り
+;「心を読む」共通処理1ここまで
+$7F:BBB9 C5 AA 20       ;スプライト番号$20にテキスト番号$1AAでテキスト表示 思考ウィンドウ 吹き出しはyy位置合わせ ウィンドウ位置可変
+;
+;Aボタンなどでセリフ消す
+;
+$7F:BBBC 45 1F          ;$7F:8E00 + $1F *2（2バイト値）をYレジスタに読み出し、別サブルーチンへジャンプ Y:0AD1
+;「心を読む」共通処理2
+$7F:98D1 DC             ;セリフウィンドウ削除
+$7F:98D2 EF             ;[$00:01D2] XOR $01で「心を読む」時のカラーパレットの適用切り替え
+$7F:98D3 4E 80 00 00    ;20フレームかけて変更する固定色処理用設定
+$7F:98D7 4D             ;[$00:0A04]（[$00:2131]用）に$00書き込み初期化
+$7F:98D8 01 12 00       ;パーティメンバー1番目（主人公）のスプライトを、スプライト番号$00に変更
+$7F:98DB 00             ;サブルーチン戻り
+;「心を読む」共通処理2ここまで
+$7F:BBBE 00             ;サブルーチン戻り
+</pre></div>
+
+<p>このような処理になっており、<code>$7F:98A6</code>～<code>$7F:98DB</code>は「心を読む」用のサブルーチン処理であることがわかった。<br>
+近未来編では「心を読む」が可能なキャラは同じ処理を行うはずだ。<br>
+最終編でもアドレスは違うが処理自体は同じで「心を読む」が実行される。</p>
+
+<p>また、幾つかのスクリプトコマンドの内容も判明した。</p>
+
+<!-- <script>//リストタイトル静的生成
+document.addEventListener("DOMContentLoaded",function(){let e=document.getElementById("captiondata"),t=document.body.querySelectorAll(".maincontents h3, .maincontents h4"),l=document.createElement("ul");l.id="captionlist";let n=-1,a=null;t.forEach((e,t)=>{if("H3"===e.tagName){n++;let i=document.createElement("li"),d=`no_${n}`;e.id=d;let p=document.createElement("a");p.href=`#${d}`,p.textContent=e.textContent,i.appendChild(p),l.appendChild(i),a=null}else if("H4"===e.tagName){a||(a=document.createElement("ul"),l.lastElementChild.appendChild(a));let c=a.children.length,o=`no_${n}_${c}`;e.id=o;let h=document.createElement("li"),r=document.createElement("a");r.href=`#${o}`,r.textContent=e.textContent,h.appendChild(r),a.appendChild(h)}}),e.appendChild(l)});
+</script> -->
+
+<script>//ソースコード色分け処理
+window.addEventListener("DOMContentLoaded",()=>{let P=document.querySelectorAll(".code-container pre"),n=RegExp("\\b(LDA|LDX|LDY|STA|STX|STY|STZ|TAX|TAY|TYA|TXA|TSX|TXS|TXY|TYX|TAD|TDA|TAS|TSA|XBA|PEA|PEI|PER|PHA|PHP|PHX|PHY|PLA|PLP|PLX|PLY|PHB|PHD|PHK|PLB|PLD|ADC|SBC|INC|INX|INY|DEC|DEX|DEY|ORA|AND|EOR|BIT|TRB|TSB|CMP|CPX|CPY|SEC|CLC|SEP|REP|SED|CLD|SEI|CLI|CLV|XCE|BCC|BCS|BEQ|BNE|BMI|BPL|BVC|BVS|BRA|BRL|JMP|JML|JSR|JSL|RTS|RTL|RTI|ASL|LSR|ROL|ROR|MVP|MVN|NOP|STP|BRK|COP|WAI|WDM)\\b","g");P.forEach(P=>{let L=P.innerHTML.split("\n").map(P=>{if(""===P.trim())return P;let L=(P=P.replace(/^(\$..\/....)/,'<span class="r">$1</span>')).split(/(;.*)/);return L[0]&&(L[0]=L[0].replace(n,'<span class="mnemonic">$1</span>')),L[1]&&(L[1]=`<span class="comment">${L[1]}</span>`),L.join("")});P.innerHTML=L.join("\n")})});
+</script>
+
+<div class="pagelink">
+	<div id="pageprev"><a href="script01.html"><span class="button">&#9664;戻る</span></a></div>
+	<div id="pagecenter"><a href="index.html"><span class="button">&#9650;目次</span></a></div>
+	<div id="pagenext"><a href="script03.html"><span class="button">&#9654;次 移動・BGM演奏</span></a></div>
+</div>
+
+</div>
+</div>
+
+<div id="leftcolumn">
+<div class="innertube">
+
+<!-- sidebar -->
+
+<script>let arrowOn=false;</script>
+<script src="../../js/modal.min.js?20250722"></script>
+
+<div class="accordion">
+
+<div id="google_search">
+</div>
+<script src="../../js/gsearch.js"></script>
+
+<div class="option">
+<input type="checkbox" id="toggle1" class="toggle">
+<label class="title" for="toggle1" style="color: #5c6266; background: #D8DEE9;">基礎知識</label>
+<div class="content">
+<p>基礎知識</p>
+	<ul>
+		<li><a href="../base01.html">基本操作とシナリオ</a></li>
+		<li><a href="../base07.html">メニュー画面</a></li>
+		<li><a href="../base02.html">データセーブ</a></li>
+		<li><a href="../base03.html">装備</a></li>
+		<li><a href="../base04.html">ステータス</a></li>
+		<li><a href="../base05.html">隊形</a></li>
+		<li><a href="../base06.html">アイテム</a></li>
+	</ul>
+<p>戦闘関係</p>
+	<ul>
+		<li><a href="../battle00.html">戦闘の基本</a></li>
+		<li><a href="../battle01.html">エンカウント</a></li>
+		<li><a href="../battle02.html">向き</a></li>
+		<li><a href="../battle03.html">ターン</a></li>
+		<li><a href="../battle04.html">技（その1）</a></li>
+		<li><a href="../battle04_2.html">技（その2）</a></li>
+		<li><a href="../battle05.html">状態異常</a></li>
+		<li><a href="../battle06.html">ステータス増減</a></li>
+		<li><a href="../battle07.html">フィールドダメージ</a></li>
+		<li><a href="../battle08.html">経験値</a></li>
+		<li><a href="../battle09.html">レベルとステータス上昇</a></li>
+		<li><a href="../battle10.html">回避属性</a></li>
+		<li><a href="../battle11.html">行動異常</a></li>
+		<li><a href="../battle12.html">BREAK DOWN</a></li>
+		<li><a href="../battle13.html">戦闘テクニック</a></li>
+		<li><a href="../program.html">プログラミング関係表記・解説</a></li>
+	</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle2" class="toggle">
+<label class="title" for="toggle2" style="color: #FFF; background: #734fab;" >幕末編</label>
+<div class="content">
+<ul>
+	<li><a href="../bakumatsu/index.html">幕末編トップページ</a></li>
+	<li><a href="../bakumatsu/kouryaku01.html">基本の攻略</a></li>
+	<li><a href="../bakumatsu/0nin.html">0人斬り（不殺）</a></li>
+	<li><a href="../bakumatsu/100nin.html">100人斬り</a></li>
+	<li><a href="../bakumatsu/boss.html">隠しボス</a></li>
+	<li><a href="../bakumatsu/nukenin.html">抜け忍バッドエンド</a></li>
+	<li><a href="../bakumatsu/meishou.html">敵名称一覧</a></li>
+	<li><a href="../bakumatsu/map.html">尾手城マップ一覧</a></li>
+	<li><a href="../bakumatsu/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle3" class="toggle">
+<label class="title" for="toggle3" style="color: #FFF; background: #2fc4fa;" >近未来編</label>
+<div class="content">
+<ul>
+	<li><a href="../kinmirai/index.html">近未来編トップページ</a></li>
+	<li><a href="../kinmirai/kouryaku01.html">攻略</a></li>
+	<li><a href="../kinmirai/zako.html">ザコ敵戦闘</a></li>
+	<li><a href="../kinmirai/item.html">アイテム改造</a></li>
+	<li><a href="../kinmirai/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle4" class="toggle">
+<label class="title" for="toggle4" style="color: #FFF; background: #64BA02;" >原始編</label>
+<div class="content">
+<ul>
+	<li><a href="../genshi/index.html">原始編トップページ</a></li>
+	<li><a href="../genshi/kouryaku01.html">攻略</a></li>
+	<li><a href="../genshi/boss.html">隠しボス・キングマンモー</a></li>
+	<li><a href="../genshi/item.html">アイテム合成</a></li>
+	<li><a href="../genshi/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle5" class="toggle">
+<label class="title" for="toggle5" style="color: #FFF; background: #E38C00;" >西部編</label>
+<div class="content">
+<ul>
+	<li><a href="../seibu/index.html">西部編トップページ</a></li>
+	<li><a href="../seibu/kouryaku01.html">攻略</a></li>
+	<li><a href="../seibu/omake.html">15人と戦ってみる</a></li>
+	<li><a href="../seibu/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle6" class="toggle">
+<label class="title" for="toggle6" style="color: #FFF; background: #cc4d33;" >現代編</label>
+<div class="content">
+<ul>
+	<li><a href="../gendai/index.html">現代編トップページ</a></li>
+	<li><a href="../gendai/kouryaku01.html">攻略</a></li>
+	<li><a href="../gendai/watanabe.html">おまけ・ワタナベイベント</a></li>
+	<li><a href="../gendai/moribe.html">おまけ・森部を一番最後に倒す</a></li>
+	<li><a href="../gendai/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle7" class="toggle">
+<label class="title" for="toggle7" style="color: #FFF; background: #51635C;" >ＳＦ編</label>
+<div class="content">
+<ul>
+	<li><a href="../sf/index.html">ＳＦ編トップページ</a></li>
+	<li><a href="../sf/kouryaku01.html">攻略</a></li>
+	<li><a href="../sf/caps.html">キャプテンスクウェア攻略</a></li>
+	<li><a href="../sf/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle8" class="toggle">
+<label class="title" for="toggle8" style="color: #FFF; background: #3b27b0;" >功夫編</label>
+<div class="content">
+<ul>
+	<li><a href="../kunfu/index.html">功夫編トップページ</a></li>
+	<li><a href="../kunfu/kouryaku01.html">攻略</a></li>
+	<li><a href="../kunfu/shugyo.html">修行について（＆技習得バグ）</a></li>
+	<li><a href="../kunfu/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle9" class="toggle">
+<label class="title" for="toggle9" style="color: #FFF; background: #b59f14;" >中世編</label>
+<div class="content">
+<ul>
+	<li><a href="../chusei/index.html">中世編トップページ</a></li>
+	<li><a href="../chusei/kouryaku01.html">攻略</a></li>
+	<li><a href="../chusei/item.html">中世編→最終編 アイテム変化一覧</a></li>
+	<li><a href="../chusei/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle10" class="toggle">
+<label class="title" for="toggle10" style="color: #FFF; background: #919c93;" >最終編</label>
+<div class="content">
+<ul>
+	<li><a href="../saishu/index.html">最終編トップページ</a></li>
+	<li><a href="../saishu/chui01.html">注意点</a></li>
+	<li><a href="../saishu/nakama.html">仲間を集める</a></li>
+	<li><a href="../saishu/dungeon.html">ダンジョン攻略</a></li>
+	<li><a href="../saishu/boss.html">隠しボス攻略</a></li>
+	<li><a href="../saishu/last.html">ラストバトル</a></li>
+	<li><a href="../saishu/omake.html">おまけのやりこみ</a></li>
+	<li><a href="../saishu/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle11" class="toggle">
+<label class="title" for="toggle11" style="color: #2d3133; background: #D8DEE9;">データ集</label>
+<div class="content">
+<ul>
+	<li><a href="../data/index.html">データ集トップページ</a></li>
+	<li><a href="../data/chara01.html">キャラクター</a></li>
+	<li><a href="../data/atama.html">装備</a></li>
+	<li><a href="../data/item01.html">アイテム</a></li>
+	<li><a href="../data/enemy_bakumatsu.html">敵</a></li>
+	<li><a href="../data/list01.html">一覧</a></li>
+</ul>
+</div>
+</div>
+
+
+
+<div class="option">
+<input type="checkbox" id="toggle12" class="toggle">
+<label class="title" for="toggle12" style="color: #2e3030; background: #c3c6c7;">プログラミング解説</label>
+<div class="content">
+	<ul>
+		<li><a href="index.html">解説トップページ</a></li>
+		<li><a href="datamap.html">データマップ</a></li>
+		<li><a href="flag.html">フラグ</a></li>
+		<li><a href="d5.html">各種データアドレス</a></li>
+		<li><a href="fontdata.html">文字データ</a></li>
+		<li><a href="program1.html">ボタン判定</a></li>
+		<li><a href="map01.html">マップ構造</a></li>
+		<li><a href="graphic.html">グラフィックについて</a></li>
+		<li><a href="sound.html">サウンドについて</a></li>
+	</ul>
+</div>
+</div>
+
+
+<br>
+<a href="../../index.html" target="_blank" style="text-decoration:none;">
+<div class="sidelink">リメイク版攻略へ</div>
+</a>
+
+</div>
+
+<!-- sidebarここまで -->
+
+<!-- socialButtons -->
+
+<br>
+<div class="sharelist">このページをシェアする</div>
+
+<div class="social">
+	<p><a href="#" target="_blank"><img src="../../img/social_x.svg" alt="Xでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_facebook.svg" alt="facebookでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_hatena.svg" alt="hatenaでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_line.svg" alt="Lineでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_bluesky.svg" alt="Blueskyでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/taitsu.svg" alt="タイッツーでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_misskey.svg" alt="misskey.ioでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_mastodon.svg" alt="mastodon.jpでシェアする" width="88"></a></p>
+</div>
+<script src="../../js/social.min.js?20250624"></script>
+
+<!-- socialButtonsここまで -->
+
+<p id="top_arrow"><img src="../img/arrow_circle_up.svg" class="gotop" alt="上へ"></p> 
+
+</div>
+</div>
+
+<!-- ナビメニュー -->
+
+<div class="navigation">
+	<input type="checkbox" class="navigation__checkbox" id="nav-toggle">
+	<label for="nav-toggle" class="navigation__button">
+		<span class="navigation__icon" aria-label="toggle navigation menu"></span>
+	</label>
+	<div class="navigation__background"></div>
+	<nav class="navigation__nav" role="navigation">
+	<ul class="navigation__list">
+		<li class="navigation__item"><a href="../index.html"><label class="title_n2" style="color: #5c6266; background: #D8DEE9;">TOP</label></a></li>
+		<li class="navigation__item"><a href="../bakumatsu/index.html"><label class="title_n2" style="color: #FFF; background: #734fab;" >幕末編攻略</label></a></li>
+		<li class="navigation__item"><a href="../kinmirai/index.html"><label class="title_n2" style="color: #FFF; background: #2fc4fa;" >近未来編攻略</label></a></li>
+		<li class="navigation__item"><a href="../genshi/index.html"><label class="title_n2" style="color: #FFF; background: #64BA02;" >原始編攻略</label></a></li>
+		<li class="navigation__item"><a href="../seibu/index.html"><label class="title_n2" style="color: #FFF; background: #E38C00;" >西部編攻略</label></a></li>
+		<li class="navigation__item"><a href="../gendai/index.html"><label class="title_n2" style="color: #FFF; background: #cc4d33;" >現代編攻略</label></a></li>
+		<li class="navigation__item"><a href="../sf/index.html"><label class="title_n2" style="color: #FFF; background: #51635C;" >ＳＦ編攻略</label></a></li>
+		<li class="navigation__item"><a href="../kunfu/index.html"><label class="title_n2" style="color: #FFF; background: #3b27b0;" >功夫編攻略</label></a></li>
+		<li class="navigation__item"><a href="../chusei/index.html"><label class="title_n2" style="color: #FFF; background: #b59f14;" >中世編攻略</label></a></li>
+		<li class="navigation__item"><a href="../saishu/index.html"><label class="title_n2" style="color: #FFF; background: #919c93;" >最終編攻略</label></a></li>
+		<li class="navigation__item"><a href="../data/index.html"><label class="title_n2" style="color: #2d3133; background: #D8DEE9;">データ集</label></a></li>
+	</ul>
+	</nav>
+</div>
+
+<!-- ナビメニュー　ここまで -->
+
+<div id="footer">
+ライブ・ア・ライブ（SFC版） 攻略メモ帳
+</div>
+
+</div>
+<script src="../../js/smoothScroll.js?20250712"></script>
+</body>
+</html>

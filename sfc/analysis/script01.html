@@ -194,6 +194,8 @@ table {
 	<ul>
 		<li><a href="script.html">スクリプトについて</a></li>
 		<li><a href="script01.html">テキスト関連</a></li>
+		<li><a href="script02.html">心を読む</a></li>
+		<li><a href="script03.html">移動・BGM演奏</a></li>
 	</ul>
 </li>
 <li class="other"><button type="button">画像</button>
@@ -243,18 +245,17 @@ table {
 <p>テキスト表示用のコマンドは数が多く、スクリプトコマンド<span class="formula">$9C</span>～<span class="formula">$9D</span>, <span class="formula">$A0</span>～<span class="formula">$E0</span>が担当する。更に選択肢表示用のコマンド<span class="formula">$70</span>～<span class="formula">$73</span>も存在する。<br>
 コマンドがやたらと多いのは、コマンドでセリフウィンドウ種類などの表示形式を選択するためである。<br>
 また、同じ内容がスクリプトコマンド<span class="formula">$A0</span>～<span class="formula">$BF</span>と<span class="formula">$C0</span>～<span class="formula">$DF</span>でほぼ被っているのだが、これはテキスト番号（仮称）のナンバリングの都合である。<br>
-コマンドは<span class="formula">$A0</span>～<span class="formula">$B8</span>及び<span class="formula">$C0</span>～<span class="formula">$D9</span>なら引数2個を指定で、</p>
+コマンドは引数の数も異なったりするのだが、</p>
 
 <dl>
 	<dt>コマンド<span class="formula">$NN xx yy</span></dt>
 	<dd>NN：セリフウィンドウ指定<br>
 	xx：テキスト番号<br>
-	yy：スプライト番号（セリフウィンドウの三角マーク位置指定）</dd>
+	yy：プレイヤーキャラ以外のセリフの場合、該当キャラのスプライト番号</dd>
 </dl>
 
-<p>となっている。</p>
-
-<p>xxのテキスト番号は、各シナリオに振ってあるテキスト開始位置の番号のようなもの。アドレスの指定ではない。<br>
+<p>これが基本で、プレイヤーキャラのセリフの場合、引数はxxだけになる。<br>
+xxのテキスト番号は、各シナリオに振ってあるテキスト開始位置の番号のようなもの。アドレスの指定ではない。<br>
 xxの値からセリフ開始アドレスを計算し、通常は1フレームに1文字ずつセリフの文字を表示する（セリフ表示速度が変動するセリフウィンドウもある）。<br>
 このテキスト番号なのだが、2バイト値になっている。<br>
 厳密には<span class="formula">$0000</span>～<span class="formula">$01FF</span>で、各シナリオで<span class="formula">$000</span>～<span class="formula">$1FF</span>（<span class="formula">0～511</span>）までセリフに番号が振られており、上コマンドで指定した番号のセリフを喋る（またはテキスト表示）。<br>
@@ -266,10 +267,85 @@ xxの値からセリフ開始アドレスを計算し、通常は1フレーム�
 <code>[$00:01C5]</code>に<span class="formula">$81</span>を指定することでタイマーが動く。</p>
 
 <p>yyはスプライト番号で、スプライトのOBJマップデータにおけるスプライトの番号なのだが、マップによってはそのまま番号が適用されない（後述する）。<br>
-スプライト番号から、話をするスプライトの位置（座標）を獲得して、表示位置と、セリフウィンドウの吹き出し三角位置を決めている。<br>
-例えば、近未来編の公園では子供がランダム移動しており、アキラが子供の上側から話しかけると、セリフウィンドウは画面下に表示されるし、下側からだと画面上に表示される。<br>
-また、子供の右側から話しかけると、吹き出しの三角マークは子供の真上（アキラの1マス左）に出るし、左側から話しかければ、吹き出しの三角マークはアキラの1マス右に出る。<br>
-といった位置調整を、話をするスプライトの座標から獲得するため、スプライト番号が必要になっている。</p>
+スプライト番号から、話をするスプライトの位置（座標）を獲得して、セリフウィンドウの吹き出し三角位置を決めている。</p>
+
+<p>シナリオ進行によりセリフが変わるキャラ（スプライト）は、まずシナリオ進行フラグをチェックし「話す」実行という手順になる。<br>
+たとえば、中世編のルクレチア城・城下町は、中盤の偽魔王撃破まで同じ位置にいる町の人や兵士が多いが、ハッシュやウラヌスがパーティに加わるタイミングや魔王撃破後でセリフが変動するため、毎回フラグチェックをしてセリフを選択することになる。</p>
+
+<h3>セリフウィンドウ系コマンド一覧</h3>
+
+<p>セリフウィンドウが出る場合についてまとめると以下表のようになる。詳細は表の下で説明する。</p>
+
+<table>
+<thead>
+	<tr><th colspan="2">コマンド</th><th rowspan="2">ウィンドウ形状</th><th rowspan="2">喋るキャラ</th><th rowspan="2">吹き出し方向</th><th rowspan="2">ウィンドウ位置</th></tr>
+	<tr><th>テキスト番号<br><span class="formula">$000～$0FF</span></th><th>テキスト番号<br><span class="formula">$100～$1FF</span></th></tr>
+</thead>
+<tbody>
+	<tr><td class="formula">$A0 xx yy</td><td class="formula">$C0 xx yy</td><td>通常（吹き出しあり）</td><td><span class="formula">yy</span></td><td>キャラ方向</td><td>上</td></tr>
+	<tr><td class="formula">$A1 xx yy</td><td class="formula">$C1 xx yy</td><td>通常（吹き出しあり）</td><td><span class="formula">yy</span></td><td>キャラ方向</td><td>下</td></tr>
+	<tr><td class="formula">$A2 xx</td><td class="formula">$C2 xx</td><td>通常（吹き出しあり）</td><td>プレイヤーキャラ</td><td>キャラ方向</td><td>上</td></tr>
+	<tr><td class="formula">$A3 xx</td><td class="formula">$C3 xx</td><td>通常（吹き出しあり）</td><td>プレイヤーキャラ</td><td>キャラ方向</td><td>下</td></tr>
+	<tr><td class="formula">$A4 xx yy</td><td class="formula">$C4 xx yy</td><td>通常（吹き出しあり）</td><td><span class="formula">yy</span></td><td>キャラ方向</td><td>プレイヤーキャラ位置で<br>自動変更</td></tr>
+	<tr><td class="formula">$A5 xx yy</td><td class="formula">$C5 xx yy</td><td>思考</td><td><span class="formula">yy</span></td><td>キャラ方向</td><td>プレイヤーキャラ位置で<br>自動変更</td></tr>
+	<tr><td class="formula">$A6 xx yy</td><td class="formula">$C6 xx yy</td><td>通常（吹き出しあり）</td><td><span class="formula">yy</span></td><td>キャラ方向の逆</td><td>上</td></tr>
+	<tr><td class="formula">$A7 xx yy</td><td class="formula">$C7 xx yy</td><td>通常（吹き出しあり）</td><td><span class="formula">yy</span></td><td>キャラ方向の逆</td><td>下</td></tr>
+	<tr><td class="formula">$A8 xx</td><td class="formula">$C8 xx</td><td>通常（吹き出しあり）</td><td>プレイヤーキャラ</td><td>キャラ方向の逆</td><td>上</td></tr>
+	<tr><td class="formula">$A9 xx</td><td class="formula">$C9 xx</td><td>通常（吹き出しあり）</td><td>プレイヤーキャラ</td><td>キャラ方向の逆</td><td>下</td></tr>
+	<tr><td class="formula">$AA xx</td><td class="formula">$CA xx</td><td>叫び</td><td>プレイヤーキャラ</td><td>なし</td><td>上</td></tr>
+	<tr><td class="formula">$AB xx</td><td class="formula">$CB xx</td><td>叫び</td><td>プレイヤーキャラ</td><td>なし</td><td>下</td></tr>
+	<tr><td class="formula">$AC xx yy</td><td class="formula">$CC xx yy</td><td>思考</td><td><span class="formula">yy</span></td><td>キャラ方向</td><td>上</td></tr>
+	<tr><td class="formula">$AD xx yy</td><td class="formula">$CD xx yy</td><td>思考</td><td><span class="formula">yy</span></td><td>キャラ方向</td><td>下</td></tr>
+	<tr><td class="formula">$AE xx</td><td class="formula">$CE xx</td><td>思考</td><td>プレイヤーキャラ</td><td>キャラ方向</td><td>上</td></tr>
+	<tr><td class="formula">$AF xx</td><td class="formula">$CF xx</td><td>思考</td><td>プレイヤーキャラ</td><td>キャラ方向</td><td>下</td></tr>
+	<tr><td class="formula">$B0 xx</td><td class="formula">$D0 xx</td><td>通常（吹き出しなし）</td><td>-</td><td>なし</td><td>上</td></tr>
+	<tr><td class="formula">$B1 xx</td><td class="formula">$D1 xx</td><td>通常（吹き出しなし）</td><td>-</td><td>なし</td><td>下</td></tr>
+</tbody>
+</table>
+
+<h4>ウィンドウ形状</h4>
+
+<h5>通常</h5>
+<br>
+<div style="border: 1px solid gray; padding: .5em;margin: .5em;border-radius: .5em;display: inline-block;">このような感じの<br>よくある形状の<br>ウィンドウ。</div>
+
+<p>このウィンドウに三角形の吹き出しマークが付く場合は「通常（吹き出しあり）」。キャラが喋る時に一番良く見かけるタイプ。<br>
+「通常（吹き出しなし）」は、何かを調べた時のメッセージ表示に使われることがほとんど。</p>
+
+<h5>叫び</h5>
+
+<p>ギザギザした形状のウィンドウ。三角形の吹き出しマークのような、喋るキャラ位置の指定がない形状。</p>
+
+<h5>思考</h5>
+
+<p>もくもくした雲のような形状のウィンドウ。喋るキャラ位置から出る&#x25ef;マークがアニメーションする。</p>
+
+<h4>喋るキャラ</h4>
+
+<p>引数でyyが指定される場合は、yyで指定したスプライトのX座標（横位置）を判定して吹き出しの位置をセットする。<br>
+これにより、喋る相手の位置から吹き出しマークが出ているように見えるようになっている。<br>
+引数でyyが指定されない場合はプレイヤーキャラ、つまり主人公の位置（画面中央）に吹き出しの位置をセットする。<br>
+吹き出し位置がないウィンドウの場合は誰のセリフなのかは特に関係なし。</p>
+
+<h4>吹き出し方向</h4>
+
+<p>吹き出し（三角形マークか、思考用&#x25ef;マーク）は、通常、ウィンドウの内側（キャラ方向）につくが、「キャラ方向の逆」が指定されると、ウィンドウの外側につく。<br>
+喋るキャラがゲーム画面外にいて、セリフの後に画面内へと移動してくるシーンなどで使っている。</p>
+
+<p>ウィンドウの左右に吹き出しが表示される仕組みはないようである。</p>
+
+<h4>ウィンドウ位置</h4>
+
+<p>セリフウィンドウは画面上か画面下のどちらかに表示されるが、その位置指定。<br>
+イベントシーンなら画面上または下で固定して問題ないが、フィールド探索時などの会話だと、プレイヤーキャラと話しかけたスプライトの位置でウィンドウ表示位置を変える。<br>
+たとえば、話しかけたスプライトが下、プレイヤーキャラが上という配置の時、ウィンドウを画面上に表示すると、プレイヤーキャラがウィンドウに被って見えなくなることがある。もちろんこの逆もあり得る。<br>
+このような場合に、コマンド<span class="formula">$A4</span>か<span class="formula">$C4</span>だと、スプライトとプレイヤーキャラ位置からウィンドウ表示位置を上にするか下にするか判定するようになっている。<br>
+このため、フィールド探索中、自由に行動できて、スプライトをどの方向からでも調べられる、または会話できるなどの場合は、コマンド<span class="formula">$A4</span>か<span class="formula">$C4</span>が指定される。思考なら<span class="formula">$A5</span>か<span class="formula">$C5</span>。</p>
+
+<p>例えば、近未来編の公園では子供がランダム移動しており、アキラが子供の上側から話しかけると、セリフウィンドウは画面下に表示されるし、下側からだと画面上に表示される。<br>
+これは会話用コマンドが<span class="formula">$C4</span>で指定されているからである。</p>
+
+<h3>モノローグ系テキスト表示</h3>
 
 <p>コマンド<span class="formula">$B9</span>～<span class="formula">$BB</span>, <span class="formula">$DA</span>～<span class="formula">$DC</span>は、テキスト背景を透過して、テキストが徐々に表示される（ドット単位で表示していく）時のコマンドであり、引数3個を指定する。</p>
 
@@ -281,9 +357,6 @@ xxの値からセリフ開始アドレスを計算し、通常は1フレーム�
 </dl>
 
 <p>テキスト番号の指定方法は同じで、コマンド<span class="formula">$B9</span>～<span class="formula">$BB</span>はテキスト番号<span class="formula">$000</span>～<span class="formula">$0FF</span>の時に下1バイト値を指定、<span class="formula">$DA</span>～<span class="formula">$DC</span>はテキスト番号<span class="formula">$100</span>～<span class="formula">$1FF</span>の時に下1バイト値を指定。</p>
-
-<p>シナリオ進行によりセリフが変わるキャラ（スプライト）は、まずシナリオ進行フラグをチェックし「話す」実行という手順になる。<br>
-たとえば、中世編のルクレチア城・城下町は、中盤の偽魔王撃破まで同じ位置にいる町の人や兵士が多いが、ハッシュやウラヌスがパーティに加わるタイミングや魔王撃破後でセリフが変動するため、毎回フラグチェックをしてセリフを選択することになる。</p>
 
 <h3>選択肢が出る場合</h3>
 
@@ -446,7 +519,7 @@ xxの値からセリフ開始アドレスを計算し、通常は1フレーム�
 <tbody>
 	<tr><td><code>$7F:BBAE</code></td><td><span class="formula">$7F</span></td><td>心を読む用分岐　<code>[$00:0201]</code>に<span class="formula">$00</span>が入っていたら<code>Y</code>レジスタ+2、<span class="formula">$01</span>が入っていたら次2バイトを<code>Y</code>レジスタへ</td></tr>
 	<tr><td><code>$7F:BBAF</code>～<code>$7F:BBB0</code></td><td><span class="formula">$2DB7</span></td><td><code>[$00:0201]</code>に<span class="formula">$01</span>が入っている時用分岐（<span class="formula">$8E00</span> + <span class="formula">$2DB7</span> = <code>$7F:BBB7</code>へ）</td></tr>
-	<tr><td><code>$7F:BBB1</code>～7F:BBB3</td><td><span class="formula">$C4 A1 20</span></td><td>「話す」コマンド指示</td></tr>
+	<tr><td><code>$7F:BBB1</code>～<code>$7F:BBB3</code></td><td><span class="formula">$C4 A1 20</span></td><td>「話す」コマンド指示</td></tr>
 	<tr><td><code>$7F:BBB4</code>～<code>$7F:BBB5</code></td><td><span class="formula">$E1 33</span></td><td><code>$00:1233</code>に<span class="formula">$01</span>を書き込んでフラグをONにする</td></tr>
 	<tr><td><code>$7F:BBB6</code></td><td><span class="formula">$00</span></td><td>処理終了</td></tr>
 	<tr><td><code>$7F:BBB7</code>～</td><td>-</td><td><code>[$00:0201]</code>に<span class="formula">$01</span>が入っている時のジャンプ先</td></tr>
@@ -620,7 +693,7 @@ $C0/1F2C JSR $20BC  [$C0:20BC]   ;[$C0:20BC]へジャンプ
 </table>
 
 <p>この時点で<code>[$00:01C5]</code>に<span class="formula">$01</span>が書き込まれている点に注意。<br>
-コマンド<span class="formula">$C0</span>～は、テキスト番号$100以降のテキストを呼び出すので、<code>[$00:01C5]</code><code>[$00:01C4]</code>の2バイト値の上の桁に01を書き込んでいる。<br>
+コマンド<span class="formula">$C0</span>～は、テキスト番号<span class="formula">$100</span>以降のテキストを呼び出すので、<code>[$00:01C5]</code><code>[$00:01C4]</code>の2バイト値の上の桁に01を書き込んでいる。<br>
 逆に、コマンド<span class="formula">$A0</span>～だと<code>[$00:01C5]</code>にはこの時点で<span class="formula">$00</span>を書き込むようになっている。</p>
 
 <div class="code-container"><pre>
@@ -1191,7 +1264,7 @@ window.addEventListener("DOMContentLoaded",()=>{let P=document.querySelectorAll(
 <div class="pagelink">
 	<div id="pageprev"><a href="script.html"><span class="button">&#9664;戻る</span></a></div>
 	<div id="pagecenter"><a href="index.html"><span class="button">&#9650;目次</span></a></div>
-<!-- 	<div id="pagenext"><a href="script02.html"><span class="button">&#9654;次 </span></a></div> -->
+	<div id="pagenext"><a href="script02.html"><span class="button">&#9654;次 心を読む</span></a></div>
 </div>
 
 </div>
@@ -1202,8 +1275,8 @@ window.addEventListener("DOMContentLoaded",()=>{let P=document.querySelectorAll(
 
 <!-- sidebar -->
 
-<script>let arrowOn=false;</script>
-<script src="../../js/modal.min.js?20250722"></script>
+<!-- <script>let arrowOn=false;</script>
+<script src="../../js/modal.min.js?20250722"></script> -->
 
 <div class="accordion">
 

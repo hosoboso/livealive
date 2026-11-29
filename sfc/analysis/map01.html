@@ -194,6 +194,8 @@ table {
 	<ul>
 		<li><a href="script.html">スクリプトについて</a></li>
 		<li><a href="script01.html">テキスト関連</a></li>
+		<li><a href="script02.html">心を読む</a></li>
+		<li><a href="script03.html">移動・BGM演奏</a></li>
 	</ul>
 </li>
 <li class="other"><button type="button">画像</button>
@@ -285,6 +287,7 @@ BGマップデータはあくまでも、背景グラフィックとして何を
 	<tr><td><code>$7F:0000</code>～<code>$7F:0FFF</code></td><td>1マスあたりのBG1のグラフィックのデータ（縦64×横64マス分）</td></tr>
 	<tr><td><code>$7F:1000</code>～<code>$7F:1FFF</code></td><td>1マスあたりのBG2のグラフィックのデータ（縦64×横64マス分）</td></tr>
 	<tr><td><code>$7F:3800</code>～<code>$7F:39FF</code></td><td>マス属性値（2バイト値。当たり判定、ランダムエンカウント関連値など）</td></tr>
+	<tr><td><code>$7F:5500</code>～<code>$7F:75FF</code></td><td>マップ領域座標や基本BGMなど、マップの各種パラメータ（終了アドレスはマップ数で変動）</td></tr>
 </tbody>
 </table>
 
@@ -307,12 +310,35 @@ WRAMに格納されるということは元々はRAM領域にデータが存在�
 
 <p>一方、原始編の荒野のように、縦64×横64マスすべて荒野で占められているマップもある。ただし荒野の場合、北東の洞窟を抜けた先の崖沿いの道のマップ（クー族集落前まで）も含まれる。</p>
 
-<p>マップ構造の縦64×横64マスの中で、どの範囲を表示するのかは、該当マップに入った時、<code>$00:0128</code>～<code>$00:012F</code>で指定している。<br>
+<p>マップ構造の縦64×横64マスの中で、どの範囲を表示するのかなどのマップ毎の基本パラメータ（のような各種定数）は、該当マップに入った時、サブルーチン<code><span class="r">$C0/48B0</span></code>～<code><span class="r">$C0/4A47</span></code>で計算される。<br>
+<code>$00:0110</code>～<code>$00:0196</code>あたりの各種パラメータが決まるので、便宜上「マップパラメータ」としておく。<br>
+マップパラメータの元データは<code>$7F:5500</code>～<code>$7F:75FF</code>に格納されている。<br>
+マップ毎にデータ量は変動するが、最初の<span class="formula">$00</span>～<span class="formula">$27</span>（<span class="formula">$28</span>バイト分）までは共通部になり、マップパラメータ<span class="formula">$00</span>～<span class="formula">$27</span>としておく。<br>
+パラメータによっては計算がややこしいので、ここではマップ関係の値だけざっと紹介しておく。</p>
+
+<table>
+<thead>
+	<tr><th>アドレス</th><th>元データ</th><th>内容</th></tr>
+</thead>
+<tbody>
+	<tr><td><code>$00:0114</code></td><td><span class="formula">マップパラメータ$0A &lt;&lt; 3 &amp; $03</span></td><td>BG1のサイズ決定値スクロールで無限ループしないマップは<span class="formula">$00</span>、それ以外は<span class="formula">$00</span>以外</td></tr>
+	<tr><td><code>$00:0116</code></td><td><span class="formula">マップパラメータ$01 &lt;&lt; 3 &amp; $03</span></td><td>BG2のサイズ決定値背景（BG2）が多重スクロールするマップでは<span class="formula">$01～$03</span>, それ以外は<span class="formula">$00</span></td></tr>
+	<tr><td><code>$00:0119</code></td><td><span class="formula">マップパラメータ$0E</span></td><td>マップ規定のBGMID</td></tr>
+	<tr><td><code>$00:0128</code></td><td><span class="formula">マップパラメータ$09 &amp; $3F</span></td><td>マップ構造における、現在のマップの表示開始X座標</td></tr>
+	<tr><td><code>$00:012A</code></td><td><span class="formula">マップパラメータ$0A &amp; $3F</span></td><td>マップ構造における、現在のマップの表示開始Y座標</td></tr>
+	<tr><td><code>$00:012C</code></td><td><span class="formula">マップパラメータ$0B &amp; $7F + 1</span></td><td>マップ構造における、現在のマップの表示終了X座標（<span class="formula">+1</span>）</td></tr>
+	<tr><td><code>$00:012E</code></td><td><span class="formula">マップパラメータ$0C &amp; $3F + 1</span></td><td>マップ構造における、現在のマップの表示終了Y座標（<span class="formula">+1</span>）</td></tr>
+</tbody>
+</table>
+
+<p>＊<span class="formula">x &lt;&lt; n</span> は、「<span class="formula">x</span>を<span class="formula">n</span>回キャリーつき左ローテート」とする</p>
+
+マップ構造中の表示領域は、マップパラメータ<span class="formula">$09</span>～<span class="formula">$0C</span>のコピー先である、<code>$00:0128</code>～<code>$00:012F</code>で指定している。<br>
 壽商会の最初のマップだと、<code>$00:0128</code>～<code>$00:012F</code>は、</p>
 
 <div class="mono">1F 00 10 00 2D 00 1C 00</div>
 
-と、値が入るのだが、
+<p>と、値が入るのだが、</p>
 
 <ul>
 	<li>X座標：<span class="formula">$1F</span>～<span class="formula">$2D - 1</span>まで</li>
@@ -320,7 +346,6 @@ WRAMに格納されるということは元々はRAM領域にデータが存在�
 </ul>
 
 <p>を、表示するという意味になる。<br>
-この座標値は、マップに入った時、<code><span class="r">$C0/48B0</span></code>～<code><span class="r">$C0/4A47</span></code>で計算されており、<code>$7F:58D2</code>～<code>$7F:58D5</code>から<code>$00:0128</code>～<code>$00:012F</code>を算出していることがわかる。<br>
 更に、</p>
 
 <ul>
