@@ -102,6 +102,7 @@ table {
 		<li><a href="sounddata.html">サウンドデータ</a></li>
 		<li><a href="sequence.html">シーケンスデータ</a></li>
 		<li><a href="soundfunc.html">サウンドドライバファンクション</a></li>
+		<li><a href="scriptcommand.html">スクリプトコマンド一覧</a></li>
 		<li><a href="textno.html">テキストアドレス一覧</a></li>
 		<li><a href="fontdata.html">文字データ</a></li>
 		<li><a href="mapno.html">マップID一覧</a></li>
@@ -196,6 +197,7 @@ table {
 		<li><a href="script01.html">テキスト関連</a></li>
 		<li><a href="script02.html">心を読む</a></li>
 		<li><a href="script03.html">移動・BGM演奏</a></li>
+		<li><a href="script04.html">各種コマンド(1)</a></li>
 	</ul>
 </li>
 <li class="other"><button type="button">画像</button>
@@ -569,9 +571,28 @@ xxの値からセリフ開始アドレスを計算し、通常は1フレーム�
 </ul>
 
 <p>……と、全キャラ<span class="formula">$06</span>ズレていることがわかる。指定した値から<span class="formula">-$06</span>しなければスプライト番号と合わない。<br>
-これは、最初の<span class="formula">$00</span>～<span class="formula">$05</span>に、パーティメンバーなどのスプライトを割り振っている都合である。</p>
+これは、<span class="formula">$01</span>～<span class="formula">$05</span>に、パーティメンバーのスプライトを割り振っている都合である。</p>
 
-<p>実際のサブルーチンをざっと見てみる。</p>
+<table>
+<thead>
+	<tr><th>スプライト番号</th><th>キャラ</th></tr>
+</thead>
+<tbody>
+	<tr><td><span class="formula">$01</span></td><td>主人公（実際の位置）</td></tr>
+	<tr><td><span class="formula">$02</span></td><td>主人公（イベント用）</td></tr>
+	<tr><td><span class="formula">$03</span></td><td>仲間1</td></tr>
+	<tr><td><span class="formula">$04</span></td><td>仲間2</td></tr>
+	<tr><td><span class="formula">$05</span></td><td>仲間3</td></tr>
+</tbody>
+</table>
+
+<p>主人公が2パターンあるが、<span class="formula">$01</span>は、プレイヤーが操作中の主人公位置。<br>
+<span class="formula">$01</span>が常にゲーム画面中心扱いになる。<br>
+<span class="formula">$02</span>で主人公を指定すると、イベントのみの主人公キャラの移動が可能になり、ゲーム画面中心以外へ移動させてセリフを喋らせるといったイベントが可能（その間、<span class="formula">$01</span>の主人公を一時的に非表示にできる）。<br>
+イベント終了時に<span class="formula">$01</span>の位置を指定し直すなどしないと、主人公のスプライトがバグったり位置がおかしくなる。<br>
+これが原始編のかわひもバグの原因らしい。</p>
+
+<p>それはさておき、実際のサブルーチンをざっと見てみる。</p>
 
 <div class="code-container"><pre>
 $C0/1B7B LDA #$01                ;Aに$01をロード
