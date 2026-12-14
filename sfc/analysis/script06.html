@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb#">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="keywords" content="ライブ・ア・ライブ,ライブアライブ,LIVE A LIVE,攻略,スーパーファミコン,スーファミ,SFC,バーチャルコンソール">
+<meta name="format-detection" content="telephone=no">
+<meta name="msapplication-TileImage" content="../img/social.png">
+<meta name="description" content="スーパーファミコン版「ライブ・ア・ライブ」の攻略です。システム解説・隠しボス攻略・マップ画像あり。各シナリオのやりこみ、元ネタ＆雑学紹介コーナーなども掲載。バーチャルコンソール版対応。">
+<meta property="og:title" content="ライブ・ア・ライブ（SFC版） 攻略メモ帳 &gt; プログラミング関係解説＆調査 &gt; スクリプト &gt; 各種コマンドを読む(3)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://livealive.client.jp/sfc/">
+<meta property="og:image" content="https://livealive.client.jp/sfc/img/social.png">
+<meta property="og:description" content="スーパーファミコン版「ライブ・ア・ライブ」の攻略です。システム解説・隠しボス攻略・マップ画像あり。各シナリオのやりこみ、元ネタ＆雑学紹介コーナーなども掲載。バーチャルコンソール版対応。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="Summary">
+<meta name="twitter:title" content="ライブ・ア・ライブ（SFC版） 攻略メモ帳 &gt; プログラミング関係解説＆調査 &gt; スクリプト &gt; 各種コマンドを読む(3)">
+<meta name="twitter:description" content="スーパーファミコン版「ライブ・ア・ライブ」の攻略です。システム解説・隠しボス攻略・マップ画像あり。各シナリオのやりこみ、元ネタ＆雑学紹介コーナーなども掲載。バーチャルコンソール版対応。">
+<meta name="twitter:image" content="https://livealive.client.jp/sfc/img/social.png" />
+<meta name="twitter:url" content="https://livealive.client.jp/sfc/">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="icon alternate" href="../img/social.png" type="image/png">
+<title>ライブ・ア・ライブ（SFC版） 攻略メモ帳 &gt; プログラミング関係解説＆調査 &gt; スクリプト &gt; 各種コマンドを読む(3)</title>
+<link href="../../css/main.min.css?20260714" rel="stylesheet">
+<link href="../../css/sfc.css?20260301" rel="stylesheet">
+<link href="../../css/cssmenu.css?20240801" rel="stylesheet">
+<link href="../../css/GEsubset.css?20231001" rel="stylesheet">
+<link href="../../css/calculation.css" rel="stylesheet">
+<link href="../../css/modal.css?20250712" rel="stylesheet">
+<style>
+.apu_code-container,
+.code-container {
+  border: 1px solid #ccc;
+  padding: 5px;
+  background-color: #f4f4f4;
+  margin: 0 auto;
+  font-family:GEsubset,monospace,serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.apu_code-container pre,
+.code-container pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+code {
+  font-family:GEsubset,monospace,serif;
+  border: 1px solid #ccc;
+  background-color: #f4f4f4;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* ニーモニックの色 (青) */
+.mnemonic {
+  color: #0000FF;
+}
+
+/* コメントの色 (グレー) */
+.comment {
+  color: #555555;
+  font-style: italic;
+}
+
+#captiondata {
+	border: 1px solid #CCC;
+	padding: .1em;
+	background: #f5f5f5;
+}
+
+@media (max-width: 768px) {
+table {
+	font-size:smaller;
+	}
+}
+</style>
+</head>
+<body>
+<div class="maincontainer">
+
+<div id="header">
+<div id="topsection">
+
+<div class="innertube">
+<a href="../index.html"><img alt="ライブ・ア・ライブ 攻略メモ帳" src="../img/title.svg"></a>
+</div>
+
+</div>
+</div>
+
+<div id="contentcolumn">
+<div class="innertube">
+
+<nav class="droplinetabs">
+<ul>
+<li class="other"><a href="index.html">TOP</a></li>
+<li class="other"><button type="button">データ一覧</button>
+	<ul>
+		<li><a href="datamap.html">データマップ</a></li>
+		<li><a href="flag.html">フラグ</a></li>
+		<li><a href="d5.html">各種データアドレス</a></li>
+		<li><a href="sounddata.html">サウンドデータ</a></li>
+		<li><a href="sequence.html">シーケンスデータ</a></li>
+		<li><a href="soundfunc.html">サウンドドライバファンクション</a></li>
+		<li><a href="scriptcommand.html">スクリプトコマンド一覧</a></li>
+		<li><a href="textno.html">テキストアドレス一覧</a></li>
+		<li><a href="fontdata.html">文字データ</a></li>
+		<li><a href="mapno.html">マップID一覧</a></li>
+		<li><a href="program1.html">ボタン判定</a></li>
+		<li><a href="memo.html">雑多メモ</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">戦闘・基本</button>
+	<ul>
+		<li><a href="program4.html">ダメージ計算式</a></li>
+		<li><a href="program5.html">戦闘用乱数計算</a></li>
+		<li><a href="program6_3.html">命中判定について</a></li>
+		<li><a href="program6_4.html">ヒット数</a></li>
+		<li><a href="program6_5.html">敵ターゲット決定</a></li>
+		<li><a href="program8.html">ドロップアイテム</a></li>
+		<li><a href="program10.html">経験値計算</a></li>
+		<li><a href="program10_2.html">ステータス上昇値</a></li>
+		<li><a href="program10_3.html">技習得</a></li>
+		<li><a href="program15.html">逃げるコマンド</a></li>
+		<li><a href="program17.html">行動異常</a></li>
+		<li><a href="program18.html">状態異常</a></li>
+		<li><a href="program26.html">ダメージフィールド</a></li>
+		<li><a href="program27.html">反撃</a></li>
+		<li><a href="program32.html">位置変化・向き変え</a></li>
+		<li><a href="program34.html">ステータス変動</a></li>
+		<li><a href="program36.html">回復技</a></li>
+		<li><a href="program37.html">特殊タイプの技処理</a></li>
+		<li><a href="program38.html">回避属性</a></li>
+		<li><a href="program39.html">向き補正</a></li>
+		<li><a href="program40.html">行動ポイント</a></li>
+		<li><a href="program40_2.html">順序ポイント</a></li>
+		<li><a href="program41.html">敵の行動選択</a></li>
+		<li><a href="program41_2.html">技の範囲判定</a></li>
+		<li><a href="program41_3.html">回復技判定</a></li>
+		<li><a href="program41_4.html">敵の移動・向き変え</a></li>
+		<li><a href="program47.html">味方の移動</a></li>
+		<li><a href="program44.html">戦闘コマンド</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">戦闘・その他</button>
+	<ul>
+		<li><a href="program2.html">テレポートの仕様</a></li>
+		<li><a href="program6.html">オディオモールのダメージ量処理</a></li>
+		<li><a href="program6_2.html">「ほいこーろー」の仕様</a></li>
+		<li><a href="program11.html">セレクトバグ</a></li>
+		<li><a href="program13.html">現代編ワタナベイベント</a></li>
+		<li><a href="program16.html">最終編敵パーティ</a></li>
+		<li><a href="program16_2.html">原始/中世/近未来編敵パーティ</a></li>
+		<li><a href="program20.html">幕末編のザコ敵</a></li>
+		<li><a href="program22.html">ラーニング</a></li>
+		<li><a href="program23.html">功夫編・修行</a></li>
+		<li><a href="program24.html">味方との戦闘</a></li>
+		<li><a href="program28.html">ざき3戦目</a></li>
+		<li><a href="program29.html">功夫編終盤</a></li>
+		<li><a href="program30.html">ＳＦ編終盤</a></li>
+		<li><a href="program31.html">ブリキ大王戦</a></li>
+		<li><a href="program33.html">オディオ戦</a></li>
+		<li><a href="program45.html">技モーション</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">フィールド</button>
+	<ul>
+		<li><a href="program3.html">アイテム改造などの確率の仕様</a></li>
+		<li><a href="program7.html">マップ乱数について</a></li>
+		<li><a href="program9_1.html">マップタイマー</a></li>
+		<li><a href="program12.html">サモに与えるアイテム</a></li>
+		<li><a href="program14.html">キューブのバッテリー</a></li>
+		<li><a href="program25.html">かわひもバグ</a></li>
+		<li><a href="program19.html">副能力変動値</a></li>
+		<li><a href="program21.html">文字入力と判定</a></li>
+		<li><a href="program42.html">アイテム並び替え</a></li>
+		<li><a href="program43.html">隊形</a></li>
+		<li><a href="program46.html">音声</a></li>
+		<li><a href="program35.html">セーブ・ロード</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">マップ</button>
+	<ul>
+		<li><a href="map01.html">マップ構造とスプライトの配置</a></li>
+		<li><a href="map02.html">スプライト処理</a></li>
+		<li><a href="map03.html">ランダム移動</a></li>
+		<li><a href="map04.html">追尾タイプの移動</a></li>
+		<li><a href="map05.html">移動・停止繰り返し移動</a></li>
+		<li><a href="map06.html">隠れ蓑</a></li>
+		<li><a href="map07.html">匂いを嗅ぐ</a></li>
+		<li><a href="map08.html">存在状態フラグ</a></li>
+	</ul>
+</li>
+<li class="here"><button type="button">スクリプト</button>
+	<ul>
+		<li><a href="script.html">スクリプトについて</a></li>
+		<li><a href="script01.html">テキスト関連</a></li>
+		<li><a href="script02.html">心を読む</a></li>
+		<li><a href="script03.html">移動・BGM演奏</a></li>
+		<li><a href="script04.html">各種コマンド(1)</a></li>
+		<li><a href="script05.html">各種コマンド(2)</a></li>
+		<li><a href="script06.html">各種コマンド(3)</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">画像</button>
+	<ul>
+		<li><a href="graphic.html">グラフィックについて</a></li>
+		<li><a href="sprite.html">スプライト(1)</a></li>
+		<li><a href="sprite2.html">スプライト(2)</a></li>
+		<li><a href="bg.html">背景</a></li>
+		<li><a href="bg1.html">背景(フィールド)</a></li>
+		<li><a href="bg2.html">背景(戦闘)</a></li>
+		<li><a href="bg3.html">背景(メニュー画面)</a></li>
+		<li><a href="colormath.html">カラーマス</a></li>
+		<li><a href="colormath2.html">固定色</a></li>
+		<li><a href="window.html">ウィンドウ効果</a></li>
+		<li><a href="mosaic.html">モザイク処理</a></li>
+		<li><a href="scroll.html">スクロール</a></li>
+		<li><a href="rasterscroll.html">ラスタースクロール</a></li>
+		<li><a href="mode7.html">背景拡大縮小回転</a></li>
+		<li><a href="graphic1.html">カラーパレット変更</a></li>
+	</ul>
+</li>
+<li class="other"><button type="button">音</button>
+	<ul>
+		<li><a href="sound.html">サウンドについて</a></li>
+		<li><a href="sound1.html">BGMの演奏</a></li>
+		<li><a href="sound2.html">BGMIDの呼び出し</a></li>
+		<li><a href="sound5.html">効果音の演奏</a></li>
+		<li><a href="sound3.html">シーケンスデータ調査</a></li>
+		<li><a href="sound6.html">LISTENING ROOM</a></li>
+	</ul>
+</li>
+</ul>
+</nav>
+</div>
+
+<div class="maincontents">
+<h1><a href="../index.html">TOP</a> &gt; <a href="index.html">プログラミング関係解説＆調査</a> &gt; <a href="script.html">スクリプト</a> &gt; 各種コマンドを読む(3)</h1>
+<h2>スクリプト &gt; 各種コマンドを読む(3)</h2>
+
+<div class="place">当ページの内容は、ある程度のプログラミングの知識を必要とする。<br>
+まず、<a href="index.html">プログラミング関係解説＆調査</a>をひととおり読んでいただきたい。</div>
+
+<p><a href="script05.html">前ページ</a>に続き、スクリプトコマンドを紹介していく。</p>
+
+<div id="captiondata"></div>
+
+<h3>近未来編・アイテム改造</h3>
+
+<p>近未来編のアイテム改造は専用のスクリプトコマンドがあるのではなく、スクリプトコマンド<span class="formula">$7E</span>など各種コマンドを組み合わせている。<br>
+まず、コマンド<span class="formula">$7E</span>について説明する。</p>
+
+<p>コマンド<span class="formula">$7E nn x1 x2 x3 ...xn yyy1 yyy2 yyy3...yyyn</span></p>
+
+<p>選択中のアイテムID<code>[$00:013D]</code>が<span class="formula">xn</span>と一致していたら<code>Y</code>に<span class="formula">yyyn</span>を読み込んでジャンプする処理である。<br>
+チェックしたいアイテムIDの個数は<span class="formula">nn</span>に書き込む。<br>
+<span class="formula">x1</span>から順に<span class="formula">xn</span>まで<span class="formula">nn</span>までチェックしていく。<br>
+一致するアイテムがない時は次コマンドの処理へ移る。<br>
+このコマンドはアイテム改造以外にも、西部編の罠依頼や、原始編でべるに渡すアイテムの判定など、選択アイテムにより処理が複数分岐する場合の判定に使うことになる。</p>
+
+<p>アイテム改造時はまず、持ち物一覧から何かしらのアイテムを選び、そのアイテムIDが<code>[$00:013D]</code>に入る。<br>
+この直後に、アイテム改造が可能かどうかの判定のため、1回目のコマンド<span class="formula">$7E</span>判定がある。</p>
+
+<div class="code-container"><pre>
+$7F:C265 7E 09
+</pre></div>
+
+<p>なので、最初の引数の時点で、この後に9個分のアイテムIDとの比較があることがわかる。<br>
+1個の比較に<span class="formula">3</span>バイトのデータを使うから（アイテムIDとジャンプ先2バイト値）、<span class="formula">3×9</span>で<span class="formula">27</span>バイト（<span class="formula">$1B</span>バイト）。<br>
+実際のデータは、</p>
+
+<span class="formula">7E 09 A0 9F 9D A6 A1 94 B3 8B BB 72 35 72 35 72 35 72 35 72 35 72 35 72 35 72 35 77 35 </span>
+
+<p><span class="formula">29</span>バイト（<span class="formula">$1D</span>バイト）の長さである。<br>
+これをわかりやすいように、アイテムIDとジャンプ先の表にしてみよう。</p>
+
+<table>
+<thead>
+	<tr><th>アイテムID</th><th>ジャンプ先</th><th>アイテム名</th></tr>
+</thead>
+<tbody>
+	<tr><td><span class="formula">$A0</span></td><td><span class="formula">$3572</span></td><td>妙子のパンチ</td></tr>
+	<tr><td><span class="formula">$9F</span></td><td><span class="formula">$3572</span></td><td>シャンプーハット</td></tr>
+	<tr><td><span class="formula">$9D</span></td><td><span class="formula">$3572</span></td><td>パンクジャケット</td></tr>
+	<tr><td><span class="formula">$A6</span></td><td><span class="formula">$3572</span></td><td>ライダーブーツ</td></tr>
+	<tr><td><span class="formula">$A1</span></td><td><span class="formula">$3572</span></td><td>パワーリスト</td></tr>
+	<tr><td><span class="formula">$94</span></td><td><span class="formula">$3572</span></td><td>昭和ヒヨコッコ砲</td></tr>
+	<tr><td><span class="formula">$B3</span></td><td><span class="formula">$3572</span></td><td>魔法のペンダント</td></tr>
+	<tr><td><span class="formula">$8B</span></td><td><span class="formula">$3572</span></td><td>ポーションＮＯ９</td></tr>
+	<tr><td><span class="formula">$BB</span></td><td><span class="formula">$3577</span></td><td>強化パーツ</td></tr>
+</tbody>
+</table>
+
+<p>妙子のパンチからポーションＮＯ９まではこれ以上改造できないアイテム。<br>
+強化パーツはタロイモに使うよう教えてくれるセリフにジャンプするため、他のアイテムとはジャンプ先が変わる。<br>
+上の9種類以外のアイテムは、アイテム改造可能ということである。</p>
+
+<p>上の判定を抜けた場合は籐兵衛が地下へ移動して改造してくるモーションが入るが、こちらについては省く。<br>
+何に改造されるか、または失敗するかという処理は籐兵衛に依頼後に地下から戻ってきた直後の「こいつができたぞ。～」のセリフの後に処理していることは<span class="tri"><a href="program3.html">アイテム改造などの確率の仕様解説</a></span>でも紹介した。<br>
+このセリフを消した直後の処理で、再びコマンド<span class="formula">$7E</span>が登場する。</p>
+
+<div class="code-container"><pre>
+$7F:C2EE 7E 29
+</pre></div>
+
+<p>今回は<span class="formula">$29（41）</span>種類のアイテムの判定である。<br>
+ここが、選んだアイテムによる改造先処理の分岐になる。<br>
+<span class="formula">3×41</span>で<span class="formula">123</span>バイト（<span class="formula">$7B</span>バイト）ものデータになる（<code>$7F:C2EE</code>～<code>$7F:C36A</code>）。<br>
+表にすると以下のようになる。</p>
+
+<table>
+<thead>
+	<tr><th>アイテムID</th><th>ジャンプ先</th><th>アイテム名</th></tr>
+</thead>
+<tbody>
+	<tr><td><span class="formula">$A8</span></td><td><span class="formula">$357C</span>(<code>$7F:C37C</code>)</td><td>グラブ</td></tr>
+	<tr><td><span class="formula">$A7</span></td><td><span class="formula">$3585</span>(<code>$7F:C385</code>)</td><td>ボーリングだま</td></tr>
+	<tr><td><span class="formula">$9E</span></td><td><span class="formula">$358E</span>(<code>$7F:C38E</code>)</td><td>キャップ</td></tr>
+	<tr><td><span class="formula">$AA</span></td><td><span class="formula">$3597</span>(<code>$7F:C397</code>)</td><td>ワタナベのパンツ</td></tr>
+	<tr><td><span class="formula">$AD</span></td><td><span class="formula">$3597</span>(<code>$7F:C397</code>)</td><td>園長のパンツ</td></tr>
+	<tr><td><span class="formula">$9A</span></td><td><span class="formula">$35A8</span>(<code>$7F:C3A8</code>)</td><td>スウェット</td></tr>
+	<tr><td><span class="formula">$AB</span></td><td><span class="formula">$35A8</span>(<code>$7F:C3A8</code>)</td><td>妙子のパンタロン</td></tr>
+	<tr><td><span class="formula">$9B</span></td><td><span class="formula">$35C2</span>(<code>$7F:C3C2</code>)</td><td>パンクジャケット</td></tr>
+	<tr><td><span class="formula">$9C</span></td><td><span class="formula">$35C2</span>(<code>$7F:C3C2</code>)</td><td>全身タイツ</td></tr>
+	<tr><td><span class="formula">$AC</span></td><td><span class="formula">$35C2</span>(<code>$7F:C3C2</code>)</td><td>妙子のパンスト</td></tr>
+	<tr><td><span class="formula">$A9</span></td><td><span class="formula">$35D4</span>(<code>$7F:C3D4</code>)</td><td>妙子のパンツ</td></tr>
+	<tr><td><span class="formula">$B9</span></td><td><span class="formula">$35CB</span>(<code>$7F:C3CB</code>)</td><td>ライダーベルト</td></tr>
+	<tr><td><span class="formula">$A3</span></td><td><span class="formula">$3605</span>(<code>$7F:C405</code>)</td><td>バッシュ</td></tr>
+	<tr><td><span class="formula">$A5</span></td><td><span class="formula">$360E</span>(<code>$7F:C40E</code>)</td><td>アイアンフット</td></tr>
+	<tr><td><span class="formula">$A2</span></td><td><span class="formula">$3617</span>(<code>$7F:C417</code>)</td><td>ミサンガ</td></tr>
+	<tr><td><span class="formula">$8F</span></td><td><span class="formula">$3620</span>(<code>$7F:C420</code>)</td><td>投げナイフ</td></tr>
+	<tr><td><span class="formula">$8D</span></td><td><span class="formula">$363A</span>(<code>$7F:C43A</code>)</td><td>ナパーム弾</td></tr>
+	<tr><td><span class="formula">$8E</span></td><td><span class="formula">$363A</span>(<code>$7F:C43A</code>)</td><td>手投げ弾</td></tr>
+	<tr><td><span class="formula">$95</span></td><td><span class="formula">$363A</span>(<code>$7F:C43A</code>)</td><td>ボヨヨン銃</td></tr>
+	<tr><td><span class="formula">$96</span></td><td><span class="formula">$3654</span>(<code>$7F:C454</code>)</td><td>１００Ｖレーザー</td></tr>
+	<tr><td><span class="formula">$97</span></td><td><span class="formula">$3654</span>(<code>$7F:C454</code>)</td><td>プラズマスパーク</td></tr>
+	<tr><td><span class="formula">$98</span></td><td><span class="formula">$3654</span>(<code>$7F:C454</code>)</td><td>スタンガン</td></tr>
+	<tr><td><span class="formula">$99</span></td><td><span class="formula">$365D</span>(<code>$7F:C45D</code>)</td><td>ポイズンジェット</td></tr>
+	<tr><td><span class="formula">$90</span></td><td><span class="formula">$366E</span>(<code>$7F:C46E</code>)</td><td>コトブキラッカー</td></tr>
+	<tr><td><span class="formula">$91</span></td><td><span class="formula">$366E</span>(<code>$7F:C46E</code>)</td><td>岩石砲</td></tr>
+	<tr><td><span class="formula">$92</span></td><td><span class="formula">$367F</span>(<code>$7F:C47F</code>)</td><td>天使の小びん</td></tr>
+	<tr><td><span class="formula">$93</span></td><td><span class="formula">$367F</span>(<code>$7F:C47F</code>)</td><td>昭和キントト砲</td></tr>
+	<tr><td><span class="formula">$B5</span></td><td><span class="formula">$3688</span>(<code>$7F:C488</code>)</td><td>ブリキのブローチ（未使用）</td></tr>
+	<tr><td><span class="formula">$AE</span></td><td><span class="formula">$3688</span>(<code>$7F:C488</code>)</td><td>パンクスのうでわ（未使用）</td></tr>
+	<tr><td><span class="formula">$B1</span></td><td><span class="formula">$3688</span>(<code>$7F:C488</code>)</td><td>ブレスレット（未使用）</td></tr>
+	<tr><td><span class="formula">$B6</span></td><td><span class="formula">$36A2</span>(<code>$7F:C4A2</code>)</td><td>ＭＫバッジ</td></tr>
+	<tr><td><span class="formula">$BA</span></td><td><span class="formula">$36A2</span>(<code>$7F:C4A2</code>)</td><td>へんたいパール</td></tr>
+	<tr><td><span class="formula">$B8</span></td><td><span class="formula">$36A2</span>(<code>$7F:C4A2</code>)</td><td>ＴＡＴＴＯＯ（未使用）</td></tr>
+	<tr><td><span class="formula">$B0</span></td><td><span class="formula">$36B3</span>(<code>$7F:C4B3</code>)</td><td>サンゴのゆびわ</td></tr>
+	<tr><td><span class="formula">$B2</span></td><td><span class="formula">$36B3</span>(<code>$7F:C4B3</code>)</td><td>金のかみかざり</td></tr>
+	<tr><td><span class="formula">$A4</span></td><td><span class="formula">$36BC</span>(<code>$7F:C4BC</code>)</td><td>たい焼き</td></tr>
+	<tr><td><span class="formula">$AF</span></td><td><span class="formula">$36BC</span>(<code>$7F:C4BC</code>)</td><td>バナナクレープ</td></tr>
+	<tr><td><span class="formula">$89</span></td><td><span class="formula">$36BC</span>(<code>$7F:C4BC</code>)</td><td>ファーストエイド</td></tr>
+	<tr><td><span class="formula">$B7</span></td><td><span class="formula">$36D6</span>(<code>$7F:C4D6</code>)</td><td>ミサワ焼き</td></tr>
+	<tr><td><span class="formula">$8A</span></td><td><span class="formula">$36D6</span>(<code>$7F:C4D6</code>)</td><td>ド根性焼き</td></tr>
+	<tr><td><span class="formula">$8C</span></td><td><span class="formula">$36D6</span>(<code>$7F:C4D6</code>)</td><td>マタンゴライト</td></tr>
+</tbody>
+</table>
+
+<p>実際のゲームでは採用されなかった未使用アイテムも含まれているが、ジャンプ先順に並んでいて、改造一覧表がだいたいわかるようになっている。<br>
+つまり<code>Y:357C</code>（<code>$7F:C37C</code>）から<code>Y:36D6</code>（<code>$7F:C4D6</code>）あたりに、この先の処理が並んでいることになる。<br>
+（実際には<code>$7F:C37C</code>～<code>$7F:C4DE</code>）</p>
+
+<p>確認してみると、ほとんどのリンク先で乱数計算にジャンプしている。<br>
+例えば「ナパーム弾」を改造に頼むと、まず<span class="formula">$00</span>～<span class="formula">$FF</span>のマップ乱数から、1/2の確率で成功か失敗かを判定した後、<span class="formula">$00</span>～<span class="formula">$62</span>のマップ乱数から、1/3の確率で「１００Ｖレーザー（ID<span class="formula">$96</span>）」・「プラズマスパーク（ID<span class="formula">$97</span>）」・「スタンガン（ID<span class="formula">$98</span>）」のいずれかを選ぶ。</p>
+
+<p>「ナパーム弾」を依頼した時は、上の通り、<code>$7F:C43A</code>にジャンプする。</p>
+
+<div class="mono">
+$7F:C43A<br>
+7B 6B 35 7C 48 36 4E 36 E6 E7 96 43 10 4B E6 E7 97 43 10 4B E6 E7 98 43 10 4B
+</div>
+
+<p>最初のコマンド<span class="formula">$7B</span>は、<span class="formula">$00</span>～<span class="formula">$FF</span>のマップ乱数生成サブルーチン処理である。<br>
+<span class="tri"><a href="program7.html">マップ乱数について</a></span>の通り、乱数生成の最後は<code><span class="r">$C0/B920</span></code>にジャンプし、生成した乱数は<code>[$00:0036]</code>に入る。<br>
+このあたりの処理を見てみよう。</p>
+
+<div class="code-container"><pre>
+;乱数生成の最後の処理
+$C0/B920 PLB                     ;DBレジスタにスタックからプル
+$C0/B921 LDX $36    [$00:0036]   ;Xに[$00:0036]をロード　マップ乱数がXに入る
+$C0/B923 PLA                     ;Aレジスタにスタックからプル
+$C0/B924 RTS                     ;サブルーチン戻り
+
+$C0/3792 PLB                     ;DBレジスタにスタックからプル
+$C0/3793 CPX #$0080              ;Xと$0080を減算比較（ステータスレジスタ変更のみ）
+$C0/3796 BCS $05    [$379D]      ;キャリーフラグが立っているとき[$379D]分岐
+;キャリーフラグOFF　乱数が$00～$7F
+$C0/3798 INY                     ;Yをインクリメント +1
+$C0/3799 INY                     ;Yをインクリメント +1
+$C0/379A BRL $E404  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+;キャリーフラグON　乱数が$80～$FF
+$C0/379D TYX                     ;Yレジスタの値をXレジスタに転送
+$C0/379E LDY $8E00,x[$7F:C43B]   ;Yに[$8E00,x]をロード
+$C0/37A1 BRL $E3FD  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+;処理合流
+</pre></div>
+
+<p>つまり、コマンド<span class="formula">$7B</span>は2バイトの引数を持っている。コマンド<span class="formula">$7B yyyy</span>とする。<br>
+生成したマップ乱数が<span class="formula">$00</span>～<span class="formula">$7F</span>なら、次の処理を行う。<br>
+マップ乱数が<span class="formula">$80</span>～<span class="formula">$FF</span>なら、引数yyyyを<code>Y</code>レジスタに読み込む。<br>
+という分岐処理だったことがわかる。<br>
+これまでも紹介しているとおり、「ナパーム弾」のように3パターンの改造アイテムになる場合は、最初の判定で</p>
+
+<ul>
+	<li>成功：1/2（乱数が<span class="formula">$00</span>～<span class="formula">$7F</span>）</li>
+	<li>失敗：1/2（乱数が<span class="formula">$80</span>～<span class="formula">$FF</span>）</li>
+</ul>
+
+<p>だから、引数yyyyを<code>Y</code>レジスタに読み込む方は失敗パターンへ飛ぶことになる。</p>
+
+<div class="code-container"><pre>
+$7F:C43A 7B 6B 35 
+</pre></div>
+
+<p>で、失敗時は<code>Y</code>に<span class="formula">$356B</span>を読み込みジャンプ、ということである。</p>
+
+<p>では、成功時はどうなるか。<br>
+次処理へ進むが、次はコマンド<span class="formula">$7C</span>、<span class="formula">$00</span>～<span class="formula">$62</span>のマップ乱数生成サブルーチン処理になる。<br>
+ここで3種のアイテムのどれになるか決まるはずだ。<br>
+先ほどと同じく乱数生成後の処理を見てみる。</p>
+
+<div class="code-container"><pre>
+$C0/B920 PLB                     ;DBレジスタにスタックからプル
+$C0/B921 LDX $36    [$00:0036]   ;Xに[$00:0036]をロード　マップ乱数がXに入る
+$C0/B923 PLA                     ;Aレジスタにスタックからプル
+$C0/B924 RTS                     ;サブルーチン戻り
+
+$C0/37AF PLB                     ;DBレジスタにスタックからプル
+$C0/37B0 CPX #$0042              ;Xと$0042を減算比較（ステータスレジスタ変更のみ）
+$C0/37B3 BCS $0C    [$37C1]      ;キャリーフラグが立っているとき[$37C1]分岐
+;キャリーフラグOFF　乱数が$00～$41
+$C0/37B5 INY                     ;Yをインクリメント +1
+$C0/37B6 INY                     ;Yをインクリメント +1
+$C0/37B7 CPX #$0021              ;Xと$0021を減算比較（ステータスレジスタ変更のみ）
+$C0/37BA BCS $05    [$37C1]      ;キャリーフラグが立っているとき[$37C1]分岐
+;キャリーフラグOFF　乱数が$00～$20
+$C0/37BC INY                     ;Yをインクリメント +1
+$C0/37BD INY                     ;Yをインクリメント +1
+$C0/37BE BRL $E3E0  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+;$C0/37B3,$C0/37BA キャリーフラグON
+$C0/37C1 TYX                     ;Yレジスタの値をXレジスタに転送
+$C0/37C2 LDY $8E00,x             ;Yに[$8E00,x]をロード
+$C0/37C5 BRL $E3D9  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+</pre></div>
+
+<p>乱数が<span class="formula">$00</span>～<span class="formula">$20</span>は<span class="formula">Y+4</span>、乱数が<span class="formula">$21</span>～<span class="formula">$41</span>は<span class="formula">Y+2</span>、乱数が<span class="formula">$42</span>～<span class="formula">$62</span>なら<code>Y</code>加算なし、ということになるから、コマンド<span class="formula">$7C</span>は、</p>
+
+<p><code>$7C xxxx yyyy</code></p>
+
+<p>と2バイトの引数2個であることがわかる。</p>
+
+<ul>
+	<li>乱数が<span class="formula">$00</span>～<span class="formula">$20</span>：yyyyの次処理</li>
+	<li>乱数が<span class="formula">$21</span>～<span class="formula">$41</span>：yyyy</li>
+	<li>乱数が<span class="formula">$42</span>～<span class="formula">$62</span>：xxxx</li>
+</ul>
+
+<p>という分岐になる。<br>
+よって、全体の処理は以下のようになる。</p>
+
+<div class="code-container"><pre>
+$7F:C43D 7C 48 36 4E 36 ;乱数が$42～$62：Y:3648へジャンプ/乱数が$21～$41：Y:364Eへジャンプ
+;乱数が$00～$20
+$7F:C442 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C443 E7 96          ;持ち物覧のアイテムID$96の数を+1する「１００Ｖレーザー（ID$96）」
+$7F:C445 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+;Y:3648 乱数が$42～$62
+$7F:C448 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C449 E7 97          ;持ち物覧のアイテムID$97の数を+1する「プラズマスパーク（ID$97）」
+$7F:C44B 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+;Y:364E 乱数が$21～$41
+$7F:C44E E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C44F E7 98          ;持ち物覧のアイテムID$98の数を+1する「スタンガン（ID$98）」
+$7F:C451 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+</pre></div>
+
+<p>コマンド<span class="formula">$E6</span>は、選択中のアイテムIDの個数を<span class="formula">-1</span>する処理。<br>
+つまり、改造元の「ナパーム弾」の個数を<span class="formula">-1</span>する。<br>
+また、「ナパーム弾」の数が<span class="formula">0</span>になった時は、持ち物欄からアイテムID名も削除する分岐処理もある。<br>
+その後、改造先のアイテムを持ち物欄に追加する処理が入り、共通して<code>Y:4B10</code>にジャンプする。</p>
+
+<div class="code-container"><pre>
+;Y:4B10 $7F:D910
+$7F:D910 C2 FE       ;セリフウィンドウ テキスト番号$1FE
+$7F:D912 00          ;サブルーチン戻り
+</pre></div>
+
+<p>テキスト番号<span class="formula">$1FE</span>（<code>$D1:98EF</code>～<code>$D1:98FD</code>）はアキラのセリフ、<br>
+『こ　これは‥‥《区切り》　<span class="formula">$1B</span>じゃねーか！《改行》<br>
+であり、これで処理終了である。</p>
+
+<p>ついでなので他処理も見ておこう。</p>
+
+<div class="code-container"><pre>
+;$7F:C37C グラブ
+$7F:C37C 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C37F E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C380 E7 A7          ;持ち物覧のアイテムID$A7の数を+1する A7	ボーリングだま
+$7F:C382 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C385 ボーリングだま
+$7F:C385 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C388 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C389 E7 A0          ;持ち物覧のアイテムID$A0の数を+1する A0	妙子のパンチ
+$7F:C38B 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C38E キャップ
+$7F:C38E 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C391 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C392 E7 9F          ;持ち物覧のアイテムID$9Fの数を+1する 9F	シャンプーハット
+$7F:C394 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C397 ワタナベのパンツ 園長のパンツ
+$7F:C397 7C 6B 35 A2 35 ;乱数が$42～$62：Y:356Bへジャンプ/乱数が$21～$41：Y:yyyyへジャンプ
+$7F:C39C E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C39D E7 9A          ;持ち物覧のアイテムID$9Aの数を+1する 9A	スウェット
+$7F:C39F 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C3A2 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C3A3 E7 AB          ;持ち物覧のアイテムID$ABの数を+1する AB	妙子のパンタロン
+$7F:C3A5 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C3A8 スウェット 妙子のパンタロン
+$7F:C3A8 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C3AB 7C B6 35 BC 35 ;乱数が$42～$62：Y:35B6へジャンプ/乱数が$21～$41：Y:35BCへジャンプ
+$7F:C3B0 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C3B1 E7 9B          ;持ち物覧のアイテムID$9Bの数を+1する 9B	パンクジャケット
+$7F:C3B3 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C3B6 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C3B7 E7 9C          ;持ち物覧のアイテムID$9Cの数を+1する 9C	全身タイツ
+$7F:C3B9 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C3BC E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C3BD E7 AC          ;持ち物覧のアイテムID$ACの数を+1する AC	妙子のパンスト
+$7F:C3BF 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C3C2 パンクジャケット 全身タイツ 妙子のパンスト
+$7F:C3C2 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C3C5 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C3C6 E7 B9          ;持ち物覧のアイテムID$B9の数を+1する B9	ライダーベルト
+$7F:C3C8 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C3CB ライダーベルト
+$7F:C3CB 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C3CE E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C3CF E7 9D          ;持ち物覧のアイテムID$9Dの数を+1する 9D	獣神シャツ
+$7F:C3D1 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C3D4 妙子のパンツ
+$7F:C3D4 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C3D5 7B DD 35       ;乱数が$80～$FF：Y:35DDへジャンプ
+$7F:C3D8 E7 A6          ;持ち物覧のアイテムID$A6の数を+1する A6	ライダーブーツ
+$7F:C3DA 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+;Y:35DD
+$7F:C3DD 7B E5 35       ;乱数が$80～$FF：Y:35E5へジャンプ
+$7F:C3E0 E7 A1          ;持ち物覧のアイテムID$A1の数を+1する A1	パワーリスト
+$7F:C3E2 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C3E5 7B ED 35       ;乱数が$80～$FF：Y:35EDへジャンプ
+$7F:C3E8 E7 8B          ;持ち物覧のアイテムID$8Bの数を+1する 8B	ポーションＮＯ９
+$7F:C3EA 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C3ED 7B F5 35       ;乱数が$80～$FF：Y:35F5へジャンプ
+$7F:C3F0 E7 B3          ;持ち物覧のアイテムID$B3の数を+1する B3	魔法のペンダント
+$7F:C3F2 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C3F5 7B FD 35       ;乱数が$80～$FF：Y:35FDへジャンプ
+$7F:C3F8 E7 9D          ;持ち物覧のアイテムID$9Dの数を+1する 9D	獣神シャツ
+$7F:C3FA 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C3FD 7B DD 35       ;乱数が$80～$FF：Y:35DDへジャンプ
+$7F:C400 E7 94          ;持ち物覧のアイテムID$94の数を+1する 94	昭和ヒヨコッコ砲
+$7F:C402 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+</pre></div>
+
+<p>「妙子のパンツ」は、<code>$7F:C3FD</code>で乱数<span class="formula">$80</span>～<span class="formula">$FF</span>を引いた時に、<code>Y:35DD</code>（<code>$7F:C3DD</code>）にジャンプするので、やはり確率1/2で乱数<span class="formula">$80</span>～<span class="formula">$FF</span>を引き続けるとループし続けることがわかる。ループを抜け出す処理はスクリプトコマンドにもない。<br>
+通常プレイにおいて、確率的にループし続けることはまずないと思うが。<br>
+また、この処理だけ最初にコマンド<span class="formula">$E6</span>が入っているため、失敗せず確実に何かのアイテムに改造されるということがわかる。</p>
+
+<div class="code-container"><pre>
+;$7F:C405 バッシュ
+$7F:C405 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C408 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C409 E7 A5          ;持ち物覧のアイテムID$A5の数を+1する A5	アイアンフット
+$7F:C40B 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C40E アイアンフット
+$7F:C40E 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C411 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C412 E7 A6          ;持ち物覧のアイテムID$A6の数を+1する A6	ライダーブーツ
+$7F:C414 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C417 ミサンガ
+$7F:C417 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C41A E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C41B E7 A1          ;持ち物覧のアイテムID$A1の数を+1する A1	パワーリスト
+$7F:C41D 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C420 投げナイフ
+$7F:C420 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C423 7C 2E 36 34 36 ;乱数が$42～$62：Y:362Eへジャンプ/乱数が$21～$41：Y:3634へジャンプ
+$7F:C428 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C429 E7 8D          ;持ち物覧のアイテムID$8Dの数を+1する 8D	ナパーム弾
+$7F:C42B 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C42E E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C42F E7 8E          ;持ち物覧のアイテムID$8Eの数を+1する 8E	手投げ弾
+$7F:C431 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C434 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C435 E7 95          ;持ち物覧のアイテムID$95の数を+1する 95	ボヨヨン銃
+$7F:C437 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C43A ナパーム弾 手投げ弾 ボヨヨン銃
+$7F:C43A 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C43D 7C 48 36 4E 36 ;乱数が$42～$62：Y:3648へジャンプ/乱数が$21～$41：Y:364Eへジャンプ
+$7F:C442 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C443 E7 96          ;持ち物覧のアイテムID$96の数を+1する 96	１００Ｖレーザー
+$7F:C445 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C448 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C449 E7 97          ;持ち物覧のアイテムID$97の数を+1する 97	プラズマスパーク
+$7F:C44B 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ 98	スタンガン
+$7F:C44E E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C44F E7 98          ;持ち物覧のアイテムID$98の数を+1する 98	スタンガン
+$7F:C451 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C454 １００Ｖレーザー プラズマスパーク スタンガン
+$7F:C454 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C457 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C458 E7 99          ;持ち物覧のアイテムID$99の数を+1する 99	ポイズンジェット
+$7F:C45A 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C45D ポイズンジェット
+$7F:C45D 7C 6B 35 68 36 ;乱数が$42～$62：Y:356Bへジャンプ/乱数が$21～$41：Y:3668へジャンプ
+$7F:C462 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C463 E7 90          ;持ち物覧のアイテムID$90の数を+1する 90	コトブキラッカー
+$7F:C465 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C468 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C469 E7 91          ;持ち物覧のアイテムID$91の数を+1する 91	岩石砲
+$7F:C46B 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C46E コトブキラッカー 岩石砲
+$7F:C46E 7C 6B 35 79 36 ;乱数が$42～$62：Y:356Bへジャンプ/乱数が$21～$41：Y:3679へジャンプ
+$7F:C473 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C474 E7 92          ;持ち物覧のアイテムID$92の数を+1する 92	天使の小びん
+$7F:C476 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C479 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C47A E7 93          ;持ち物覧のアイテムID$93の数を+1する 93	昭和キントト砲
+$7F:C47C 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C47F 天使の小びん 昭和キントト砲
+$7F:C47F 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C482 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C483 E7 94          ;持ち物覧のアイテムID$94の数を+1する 94	昭和ヒヨコッコ砲
+$7F:C485 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C488 ブリキのブローチ（未使用） パンクスのうでわ（未使用） ブレスレット（未使用）
+$7F:C488 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C48B 7C 96 36 9C 36 ;乱数が$42～$62：Y:3696へジャンプ/乱数が$21～$41：Y:369Cへジャンプ
+$7F:C490 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C491 E7 B6          ;持ち物覧のアイテムID$B6の数を+1する B6	ＭＫバッジ
+$7F:C493 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C496 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C497 E7 BA          ;持ち物覧のアイテムID$BAの数を+1する BA	へんたいパール
+$7F:C499 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C49C E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C49D E7 B8          ;持ち物覧のアイテムID$B8の数を+1する B8	ＴＡＴＴＯＯ
+$7F:C49F 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+</pre></div>
+
+<p>三種類とも未使用アイテムのため、<code>$7F:C488</code>～<code>$7F:C4A1</code>のスクリプトコマンドが実際のプレイで使用されることはない。<br>
+上処理を見る限りでは、各1/3の確率でＭＫバッジ・へんたいパール・ＴＡＴＴＯＯ（未使用）に改造される予定だったようだ。</p>
+
+<div class="code-container"><pre>
+;$7F:C4A2 ＭＫバッジ へんたいパール ＴＡＴＴＯＯ（未使用）
+$7F:C4A2 7C 6B 35 AD 36 ;乱数が$42～$62：Y:356Bへジャンプ/乱数が$21～$41：Y:36ADへジャンプ
+$7F:C4A7 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C4A8 E7 B0          ;持ち物覧のアイテムID$B0の数を+1する B0	サンゴのゆびわ
+$7F:C4AA 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C4AD E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C4AE E7 B2          ;持ち物覧のアイテムID$B2の数を+1する B2	金のかみかざり
+$7F:C4B0 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+</pre></div>
+
+<p>更にその3種類（ＴＡＴＴＯＯは未使用）はサンゴのゆびわ・金のかみかざりに改造される処理となっている。</p>
+
+<div class="code-container"><pre>
+;$7F:C4B3 サンゴのゆびわ 金のかみかざり
+$7F:C4B3 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C4B6 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C4B7 E7 B3          ;持ち物覧のアイテムID$B3の数を+1する B3	魔法のペンダント
+$7F:C4B9 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C4BC たい焼き バナナクレープ ファーストエイド
+$7F:C4BC 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C4BF 7C CA 36 D0 36 ;乱数が$42～$62：Y:36CAへジャンプ/乱数が$21～$41：Y:36D0へジャンプ
+$7F:C4C4 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C4C5 E7 B7          ;持ち物覧のアイテムID$B7の数を+1する B7	ミサワ焼き
+$7F:C4C7 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C4CA E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C4CB E7 8A          ;持ち物覧のアイテムID$8Aの数を+1する 8A	ド根性焼き
+$7F:C4CD 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+$7F:C4D0 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C4D1 E7 8C          ;持ち物覧のアイテムID$8Cの数を+1する 8C	マタンゴライト
+$7F:C4D3 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+
+;$7F:C4D6 ミサワ焼き ド根性焼き マタンゴライト
+$7F:C4D6 7B 6B 35       ;乱数が$80～$FF：Y:356Bへジャンプ
+$7F:C4D9 E6             ;持ち物欄から[$00:013D]の個数を-1し、個数が0になった時はアイテム名も削除する
+$7F:C4DA E7 8B          ;持ち物覧のアイテムID$8Bの数を+1する 8B	ポーションＮＯ９
+$7F:C4DC 43 10 4B       ;$4B10をYレジスタ呼び出して次コマンド実行へ
+</pre></div>
+
+<p>コマンド<span class="formula">$7E</span>の他の例として西部編の罠仕掛け時のスクリプトコマンドを紹介しておく。<br>
+保安官などに罠仕掛けを依頼した時は、コマンド<span class="formula">$94</span>で持ち物一覧を開き、コマンド<span class="formula">$7E</span>は以下のようになる。</p>
+
+<div class="mono">
+$7F:A7F3～<br>
+7E 08 50 51 55 62 63 64 65 66 11 1A 1A 1A 23 1A 2C 1A 35 1A 3E 1A 47 1A 50 1A C1
+</div>
+
+<p>つまり、以下のようになる。</p>
+
+<table>
+<thead>
+	<tr><th>アイテムID</th><th>ジャンプ先</th><th>アイテム名</th></tr>
+</thead>
+<tbody>
+	<tr><td><span class="formula">$50</span></td><td><span class="formula">$1A11</span></td><td>火炎ビン</td></tr>
+	<tr><td><span class="formula">$51</span></td><td><span class="formula">$1A1A</span></td><td>コールタール</td></tr>
+	<tr><td><span class="formula">$55</span></td><td><span class="formula">$1A23</span></td><td>ダイナマイト</td></tr>
+	<tr><td><span class="formula">$62</span></td><td><span class="formula">$1A2C</span></td><td>ロープ</td></tr>
+	<tr><td><span class="formula">$63</span></td><td><span class="formula">$1A35</span></td><td>スコップ</td></tr>
+	<tr><td><span class="formula">$64</span></td><td><span class="formula">$1A3E</span></td><td>マスターポスター</td></tr>
+	<tr><td><span class="formula">$65</span></td><td><span class="formula">$1A47</span></td><td>馬フン</td></tr>
+	<tr><td><span class="formula">$66</span></td><td><span class="formula">$1A50</span></td><td>にんじん</td></tr>
+</tbody>
+</table>
+
+<p>保安官らだと上の8種のアイテムを依頼可能で、アニーとビリ―は別処理が入ることになる。</p>
+
+<h3>原始編・アイテム合成</h3>
+
+<p>コマンド<span class="formula">$7E</span>はアイテム1個を選んで分岐処理だが、原始編のアイテム合成はアイテムを2個選んで判定を行う。<br>
+この処理はコマンド<span class="formula">$7D</span>を使っているが指定方法が少し変わっている。<br>
+また、アイテム一覧を開く処理もコマンド<span class="formula">$94</span>ではなく、コマンド<span class="formula">$95</span>になる。</p>
+
+<p>最初にコマンド<span class="formula">$F9</span>によるフラグ分岐があるので合わせて紹介する。<br>
+以下はポゴの集落における合成屋でのスクリプトコマンドである。</p>
+
+<div class="code-container"><pre>
+$7F:FBE5 F9 00 14 F3 6D EC 6D ;$00:11F0 = $14で分岐
+;$00:11F0 = $14, 狩場イベント終了で自室で眠った後、夜に目覚める。
+$7F:FBEC F9 00 2E 09 02 F3 6D ;$00:11F0 = $2Eで分岐
+;$00:11F0 = $2E, べる加入後、朝になる。
+$7F:FBF3 FE 39 34 6E          ;[$00:1239]に$00が入っていたら次処理/[$00:1239]に$01が入っていたらY:6E34
+;[$00:1239] 合成屋で初めて合成を行う（チュートリアルセリフ用フラグ）
+</pre></div>
+
+<p>原始編はカウンターの<code>$00:11F0</code>もシナリオ進行フラグに使っている。<br>
+推測ではあるが、原始編やＳＦ編のように、同じマスで複数のイベントが発生する時、カウンターでの判定の方が分岐処理を作りやすいのではないかと思う。<br>
+コマンド<span class="formula">$F9</span>は「<span class="formula">F9 0x yy nnnn mmmm</span>」の形式で、</p>
+
+<ul>
+	<li><code>[$00:11Fx]</code> = yyなら<code>Y</code>にmmmm読み込み</li>
+	<li><code>[$00:11Fx]</code> &lt; yyなら<code>Y</code>にnnnn読み込み</li>
+	<li><code>[$00:11Fx]</code> &gt; yyなら次コマンド読み込み</li>
+</ul>
+
+<p>という分岐である。<br>
+つまり、カウンター値が一定値より小さい、あるいは大きい、といった分岐が可能になっている。<br>
+<code>$7F:FBE5</code>は、<code>[$00:11F0]</code>が<span class="formula">$14</span>か、それ以上またはそれ未満、という分岐になるが、<code>[$00:11F0]</code> = <span class="formula">$14</span>は最初の狩場でのイベント後の夜である。<br>
+更に、<code>$7F:FBEC</code>は<code>[$00:11F0]</code>が<span class="formula">$2E</span>での分岐だが、<span class="formula"><code>[$00:11F0]</code> = $2E</span>はべる加入後に朝になった時である。<br>
+つまり、ポゴの集落が夜の間は合成屋は開いていないので、「夜の間でなければ次判定へ」という分岐処理になる。<br>
+最後の<code>$7F:FBF3</code>のコマンド<span class="formula">$FE</span>はシナリオ進行フラグ<code>[$00:1239]</code>で、合成屋で合成を行ったことがあるかどうかの分岐。<br>
+初めての合成時はチュートリアルのイベントが入るので、そのための分岐処理であるが、以下はチュートリアルなしで合成を行う場合の処理を紹介しておく。</p>
+
+<div class="code-container"><pre>
+$7F:FC34 81 72            ;効果音ID$72を演奏
+$7F:FC36 BC 06 7C 84      ;原始編吹き出し（通常）
+;$06:セリフキャラ指定 $7C:吹き出し内部スプライト番号 $84:スプライトのカラーパレット
+$7F:FC3A DD               ;原始編吹き出し削除
+$7F:FC3B 95 0A 02         ;原始編用アイテム合成画面を表示する。Bボタンで合成画面をキャンセルした時はYに020Aを読み込み
+$7F:FC3E 38               ;場面チェンジエフェクト・黒フェード（短）
+$7F:FC3F 7D 00 66 6E      ;持ち物一覧からアイテムを選択する画面 引数xxと一致するか減算比較 Y:6E66
+;（アイテム合成時は、xxに00を指定すると合成不可時の処理を呼び出す）
+</pre></div>
+
+<p>コマンド<span class="formula">$7D</span>では、<span class="tri"><a href="script05.html#no_3">前ページ</a></span>のように、持ち物一覧から何かのアイテムを選んで進行するイベントで使い、引数xxと選択したアイテムIDが一致するかどうかを判定していた。<br>
+ところが、上の処理を見ると、アイテム合成時にはコマンド<span class="formula">$7D</span>の引数に<span class="formula">$00</span>を指定している。アイテムID<span class="formula">$00</span>は存在しない（何もない）。<br>
+これは、その前のコマンド<span class="formula">$95</span>によるアイテム合成処理を見ると意味がわかる。<br>
+コマンド<span class="formula">$95</span>は原始編用アイテム合成の専用コマンドで、これで指定するだけでアイテム合成画面の表示から、選んだ2つのアイテムの合成処理までを行うようになっている。<br>
+このため、コマンド<span class="formula">$95</span>の引数yyyyは、Bボタンで合成画面をキャンセルした時のジャンプ先だけである。</p>
+
+<p>コマンド<span class="formula">$95</span>指示後の実際のサブルーチンの一部をざっと取り上げる。<br>
+アイテム合成時、持ち物欄（アイテムID一覧）は<code>$7E:8A00</code>～に、各アイテムの個数は<code>$7E:8B00</code>～にコピーされて各種計算に使う。<br>
+また、持ち物欄のカーソル位置は、1個目のアイテムは<code>[$00:0566]</code><code>[$00:0565]</code>、2個目のアイテムは<code>[$00:0568]</code><code>[$00:0567]</code>に入る（処理省略）。</p>
+
+<p>ここでは、</p>
+
+<ul>
+	<li>1個目のアイテムはカーソル位置<span class="formula">$0001</span>の「木の棒」（アイテムID<span class="formula">$2A</span>）</li>
+	<li>2個目のアイテムはカーソル位置<span class="formula">$0002</span>の「ホネ」（アイテムID<span class="formula">$2B</span>）</li>
+	<li>合成されるアイテムは「ツンツンヤリ」（アイテムID<span class="formula">$33</span>）</li>
+</ul>
+
+<p>の例を見てみよう。</p>
+
+<div class="code-container"><pre>
+$C2/3DA2 PHP                     ;ステータスレジスタをスタックへプッシュ
+$C2/3DA3 LDA $D60048[$D6:0048]   ;Aに[$D6:0048]をロード
+$C2/3DA7 STA $27    [$00:0527]   ;Aを[$00:0527]に書き込み
+$C2/3DA9 LDA #$00D6              ;Aに$00D6をロード
+$C2/3DAC STA $29    [$00:0529]   ;Aを[$00:0529]に書き込み
+$C2/3DAE LDA $D6004E[$D6:004E]   ;Aに[$D6:004E]をロード
+$C2/3DB2 AND #$00FF              ;Aと$00FFで論理積
+$C2/3DB5 STA $2B    [$00:052B]   ;Aを[$00:052B]に書き込み
+$C2/3DB7 SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C2/3DB9 LDX $65    [$00:0565]   ;Xに[$00:0566][$00:0565]をロード　1個目のアイテムカーソル位置0001
+$C2/3DBB LDY $67    [$00:0567]   ;Yに[$00:0568][$00:0567]をロード　2個目のアイテムカーソル位置0002
+$C2/3DBD LDA $8A00,x[$7E:8A01]   ;Aに[$7E:8A01]をロード　カーソル位置0001のアイテムID$2A
+$C2/3DC0 XBA                     ;Aレジスタの上位バイトと下位バイトを交換
+$C2/3DC1 LDA $8A00,y[$7E:8A02]   ;Aに[$7E:8A02]をロード　カーソル位置0002のアイテムID$2B
+$C2/3DC4 XBA                     ;Aレジスタの上位バイトと下位バイトを交換
+$C2/3DC5 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C2/3DC7 LDY #$0000              ;Yに$0000をロード
+;ループ処理
+$C2/3DCA CMP [$27],y[$D6:514F]   ;Aと[$D6:5150][$D6:514F](2B 2A)を減算比較（ステータスレジスタ変更のみ）
+$C2/3DCC BEQ $12    [$3DE0]      ;ゼロフラグが立っているとき[$3DE0]分岐
+;ゼロフラグOFF
+$C2/3DCE XBA                     ;Aレジスタの上位バイトと下位バイトを交換
+$C2/3DCF CMP [$27],y[$D6:514F]   ;Aと[$D6:5150][$D6:514F]を減算比較（ステータスレジスタ変更のみ）
+$C2/3DD1 BEQ $0D    [$3DE0]      ;ゼロフラグが立っているとき[$3DE0]分岐
+;ゼロフラグOFF
+$C2/3DD3 XBA                     ;Aレジスタの上位バイトと下位バイトを交換
+$C2/3DD4 INY                     ;Yをインクリメント +1
+$C2/3DD5 INY                     ;Yをインクリメント +1
+$C2/3DD6 INY                     ;Yをインクリメント +1
+$C2/3DD7 DEC $2B    [$00:052B]   ;[$00:052B]をデクリメント -1
+$C2/3DD9 BNE $EF    [$3DCA]      ;ゼロフラグが立っていないとき[$3DCA]分岐
+;ループ処理ここまで
+$C2/3DDB LDA #$0000              ;Aに$0000をロード
+$C2/3DDE BRA $24    [$3E04]      ;フラグにかかわりなく常に分岐[$3E04]
+
+;$C2/3DCC, $C2/3DD1 ゼロフラグON（合成アイテム一致）
+$C2/3DE0 INY                     ;Yをインクリメント +1
+$C2/3DE1 INY                     ;Yをインクリメント +1
+$C2/3DE2 LDA [$27],y[$D6:5151]   ;Aに[$D6:5151]をロード
+$C2/3DE4 PHA                     ;Aレジスタをスタックにプッシュ
+$C2/3DE5 LDX $65    [$00:0565]   ;Xに[$00:0565]をロード
+$C2/3DE7 LDA $8A00,x[$7E:8A01]   ;Aに[$7E:8A01]をロード
+$C2/3DEA AND #$00FF              ;Aと$00FFで論理積
+$C2/3DED JSR $45CD  [$C2:45CD]   ;[$C2:45CD]へジャンプ
+;
+;（中略）
+;
+$C2/3E03 PLA                     ;Aレジスタにスタックからプル
+;$C2/3DDEジャンプ先（合成アイテム一致なし）
+$C2/3E04 AND #$00FF              ;Aと$00FFで論理積
+$C2/3E07 XBA                     ;Aレジスタの上位バイトと下位バイトを交換
+$C2/3E08 STA $000052[$00:0052]   ;Aを[$00:0053][$00:0052]に書き込み
+$C2/3E0C PLP                     ;Pレジスタにスタックからプル
+$C2/3E0D RTS                     ;サブルーチン戻り
+</pre></div>
+
+<p><code><span class="r">$C2/3DCA</span></code>～<code><span class="r">$C2/3DD9</span></code>がループ処理になるが、その直前までの処理を見てみよう。<br>
+<code><span class="r">$C2/3DC5</span></code>の時点で<code>A</code>レジスタには、2バイト値で、カーソル位置に<code>$7E:8A00</code>を加算した、</p>
+
+<p>1番目に選んだアイテムID<br>
+2番目に選んだアイテムID</p>
+
+<p>が順に入る。<br>
+今回でいえば、<code>[$7E:8A02]</code><code>[$7E:8A01]</code>（<span class="formula">2B2A</span>）である。つまり選んだアイテム2個のIDが並ぶ。<br>
+そして、ループ処理の中身だが、ループ回数は<code>[$00:052B]</code>（<span class="formula"><code>[$D6:004E]</code> = $24</span>）と指定されている。<br>
+判定は、最初のループが、<code>A</code>レジスタと<code>[$D6:5150]</code><code>[$D6:514F]</code>の減算比較。<br>
+ポイントとして、<code><span class="r">$C2/3DCE</span></code>で<code>A</code>レジスタの上位バイトと下位バイトを交換しもう一度<code>[$D6:5150]</code><code>[$D6:514F]</code>との減算比較。<br>
+どちらかでゼロフラグが立つ、つまり一致すれば、<code><span class="r">$C2/3DE0</span></code>にジャンプして、<code>[$D6:5151]</code>を<code><span class="r">$C2/3DE4</span></code>でスタックにプッシュして終了している。<br>
+一致しなければループ処理を繰り返すが、処理を見る限り、<code>$D6:514F</code>～を3バイト区切りにしたアイテムID一覧表があり、最初の2バイトと一致するか判定して一致したら3バイト目の値を合成アイテムとしてスタックに入れている。<br>
+上位バイトと下位バイトを交換して2回目の判定を行うことにより、アイテムを選んだ順序が不問になっている。</p>
+
+<p>最終的にスタックに入れた値からアイテム名を呼び出している（<code><span class="r">$C2/3DFB</span></code>以降、処理省略）<br>
+また、どちらの処理も共通して、<code><span class="r">$C2/3E08</span></code>で<code>A</code>レジスタの値を<code>[$00:0053]</code><code>[$00:0052]</code>に書き込んでいる。処理からして、<code>[$00:0053]</code>に合成されたアイテムIDが入るはずだ。<br>
+ループ処理の結果、合成アイテムに一致しなければ、<code><span class="r">$C2/3DDB</span></code>で<code>A</code>に<span class="formula">$0000</span>がロードされているから、<code>[$00:0053]</code><code>[$00:0052]</code>に入る値も<span class="formula">$0000</span>。<br>
+そして、アイテム合成時のスクリプトコマンドの、</p>
+
+<div class="code-container"><pre>
+$7F:FC3F 7D 00 66 6E          ;持ち物一覧からアイテムを選択する画面 引数xxと一致するか減算比較 Y:6E66
+</pre></div>
+
+<p>この引数xxは<code>[$00:0053]</code>に入る値で判断され、<span class="formula">$00</span>なら「合成アイテム一致なし」の処理へ飛ぶことになる。（<code>Y:6E66</code>）<br>
+それ以外なら合成アイテムを所持した処理へ進む。</p>
+
+<p>以下、合成アイテム一覧である<code>$D6:514F</code>～<code>$D6:51BA</code>を3バイト区切りで並べアイテム名を下に記した表。</p>
+
+
+<table>
+<thead>
+	<tr><th>値（3バイト）</th><th>素材</th><th>合成アイテム</th></tr>
+</thead>
+<tbody>
+	<tr><td class="formula">2B 2A</td><td class="formula">33</td><td>ホネ, 木の棒</td><td>ツンツンヤリ</td></tr>
+	<tr><td class="formula">2C 2A</td><td class="formula">33</td><td>ケモノのツノ, 木の棒</td><td>ツンツンヤリ</td></tr>
+	<tr><td class="formula">2C 2B</td><td class="formula">46</td><td>ケモノのツノ, ホネ</td><td>ギギガガのワッカ</td></tr>
+	<tr><td class="formula">2D 2A</td><td class="formula">34</td><td>ケモノのキバ, 木の棒</td><td>キバキバこんぼう</td></tr>
+	<tr><td class="formula">2D 2B</td><td class="formula">3F</td><td>ケモノのキバ, ホネ</td><td>ハナかざり</td></tr>
+	<tr><td class="formula">2D 2C</td><td class="formula">3F</td><td>ケモノのキバ, ケモノのツノ</td><td>ハナかざり</td></tr>
+	<tr><td class="formula">2E 2A</td><td class="formula">35</td><td>ケガワ, 木の棒</td><td>メラメラこんぼう</td></tr>
+	<tr><td class="formula">2E 2B</td><td class="formula">40</td><td>ケガワ, ホネ</td><td>ケモノかぶり</td></tr>
+	<tr><td class="formula">2E 2C</td><td class="formula">40</td><td>ケガワ, ケモノのツノ</td><td>ケモノかぶり</td></tr>
+	<tr><td class="formula">2E 2D</td><td class="formula">42</td><td>ケガワ, ケモノのキバ</td><td>つけムナゲ</td></tr>
+	<tr><td class="formula">2F 2A</td><td class="formula">3D</td><td>かたいカワ, 木の棒</td><td>ポコポコドラム</td></tr>
+	<tr><td class="formula">2F 2B</td><td class="formula">3D</td><td>かたいカワ, ホネ</td><td>ポコポコドラム</td></tr>
+	<tr><td class="formula">2F 2C</td><td class="formula">41</td><td>かたいカワ, ケモノのツノ</td><td>ウホホマスク</td></tr>
+	<tr><td class="formula">2F 2D</td><td class="formula">41</td><td>かたいカワ, ケモノのキバ</td><td>ウホホマスク</td></tr>
+	<tr><td class="formula">2F 2E</td><td class="formula">42</td><td>かたいカワ, ケガワ</td><td>つけムナゲ</td></tr>
+	<tr><td class="formula">30 2A</td><td class="formula">36</td><td>かたい石, 木の棒</td><td>ドカドカオノ</td></tr>
+	<tr><td class="formula">30 2B</td><td class="formula">32</td><td>かたい石, ホネ</td><td>石器ナイフ</td></tr>
+	<tr><td class="formula">30 2C</td><td class="formula">46</td><td>かたい石, ケモノのツノ</td><td>ギギガガのワッカ</td></tr>
+	<tr><td class="formula">30 2D</td><td class="formula">3F</td><td>かたい石, ケモノのキバ</td><td>ハナかざり</td></tr>
+	<tr><td class="formula">30 2E</td><td class="formula">42</td><td>かたい石, ケガワ</td><td>つけムナゲ</td></tr>
+	<tr><td class="formula">30 2F</td><td class="formula">3E</td><td>かたい石, かたいカワ</td><td>ガツングローブ</td></tr>
+	<tr><td class="formula">31 2A</td><td class="formula">37</td><td>かわひも, 木の棒</td><td>ペシペシムチ</td></tr>
+	<tr><td class="formula">31 2B</td><td class="formula">38</td><td>かわひも, ホネ</td><td>ブンブンホネ</td></tr>
+	<tr><td class="formula">31 2C</td><td class="formula">43</td><td>かわひも, ケモノのツノ</td><td>カチンコケース</td></tr>
+	<tr><td class="formula">31 2D</td><td class="formula">47</td><td>かわひも, ケモノのキバ</td><td>キバのネックレス</td></tr>
+	<tr><td class="formula">31 2E</td><td class="formula">45</td><td>かわひも, ケガワ</td><td>野性ドレス</td></tr>
+	<tr><td class="formula">31 2F</td><td class="formula">48</td><td>かわひも, かたいカワ</td><td>野性バッグ</td></tr>
+	<tr><td class="formula">31 30</td><td class="formula">3B</td><td>かわひも, かたい石</td><td>ボーラ</td></tr>
+	<tr><td class="formula">32 2A</td><td class="formula">39</td><td>石器ナイフ, 木の棒</td><td>ブスブスヤリ</td></tr>
+	<tr><td class="formula">32 2B</td><td class="formula">39</td><td>石器ナイフ, ホネ</td><td>ブスブスヤリ</td></tr>
+	<tr><td class="formula">32 2C</td><td class="formula">43</td><td>石器ナイフ, ケモノのツノ</td><td>カチンコケース</td></tr>
+	<tr><td class="formula">32 2D</td><td class="formula">3C</td><td>石器ナイフ, ケモノのキバ</td><td>ビリビリまきびし</td></tr>
+	<tr><td class="formula">32 2E</td><td class="formula">31</td><td>石器ナイフ, ケガワ</td><td>かわひも</td></tr>
+	<tr><td class="formula">32 2F</td><td class="formula">44</td><td>石器ナイフ, かたいカワ</td><td>野性アーマー</td></tr>
+	<tr><td class="formula">32 30</td><td class="formula">4C</td><td>石器ナイフ, かたい石</td><td>ぼいんビーナス</td></tr>
+	<tr><td class="formula">32 31</td><td class="formula">3A</td><td>石器ナイフ, かわひも</td><td>ブンブンナイフ</td></tr>
+</tbody>
+</table>
+
+
+<h3>最終編・技のダンジョンの破壊する岩判定</h3>
+
+<p>最終編の技のダンジョンは、中で岩を破壊する時、技一覧画面が出て技を選ぶことになる。<br>
+持ち物欄から持ち物を選ぶ処理と似てはいるが、技一覧画面が出てくるのはこの技のダンジョンだけなので、おそらく技のダンジョン専用処理である。<br>
+スクリプトコマンドは<span class="formula">$2A 36</span>、<span class="formula">$9E</span>、<span class="formula">$9F</span>を使用する。</p>
+
+<p>ちなみに最終編は、パーティメンバーが変動する都合で、「先頭キャラ（主人公）が誰か」を判定するコマンド<span class="formula">$74</span>が多用される。<br>
+技のダンジョンで言えば、岩を調べた時にキャラが移動する都合などがあるためである。<br>
+そのあたりはここでは割愛する。<br>
+以下は「シマリス脚」で破壊できる岩を調べた時の処理。処理分岐がややこしくなるので、主人公が心山拳師範での処理を追いかける。</p>
+
+<div class="code-container"><pre>
+;岩の技判定
+$7F:B418 2A 36 91 03 21 26 ;技ID$91と一致する技を習得するか味方キャラデータの技一覧を確認 nnは味方キャラID, 2621は一致する時のジャンプ先
+</pre></div>
+
+<p>コマンド<span class="formula">$2A 36 xx nn yyyy</span>は、技IDxxと一致する技を習得するか味方キャラデータの技一覧を確認するコマンド。<br>
+nnは味方キャラID, yyyyは一致する時のジャンプ先。<br>
+<span class="formula">味方キャラID = $03</span>の心山拳師範が、技ID<span class="formula">$91</span>「シマリス脚」を習得しているか、味方キャラデータの技一覧を確認するコマンドである。</p>
+
+<p>例えば心山拳師範がサモなら以下処理になる。</p>
+
+<div class="code-container"><pre>
+;[$00:013E]に技IDxxが入る
+$C0/2B52 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/2B54 LDA $30    [$00:0030]   ;Aに[$00:0030]をロード
+$C0/2B56 LSR A                   ;Aを論理右シフト　(/2)
+$C0/2B57 LSR A                   ;Aを論理右シフト　(/2)
+$C0/2B58 CLC                     ;キャリーフラグクリア
+$C0/2B59 ADC #$0D00              ;A + $0D00
+$C0/2B5C TAX                     ;Aの値をXレジスタに転送
+$C0/2B5D LDA $0D,x  [$00:0DCD]   ;Aに[$00:0DCE][$00:0DCD]をロード 心山拳師範シナリオ別キャラデータ　覚えた技2バイト値
+$C0/2B5F STA $30    [$00:0030]   ;Aを[$00:0031][$00:0030]に書き込み
+$C0/2B61 LDA $00,x  [$00:0DC0]   ;Aに[$00:0DC0]をロード　キャラID
+$C0/2B63 AND #$00FF              ;Aと$00FFで論理積
+$C0/2B66 STA $32    [$00:0032]   ;Aを[$00:0032]に書き込み
+$C0/2B68 ASL A                   ;Aを算術左シフト *2
+$C0/2B69 STA $34    [$00:0034]   ;Aを[$00:0034]に書き込み
+$C0/2B6B ASL A                   ;Aを算術左シフト *2
+$C0/2B6C ASL A                   ;Aを算術左シフト *2
+$C0/2B6D ASL A                   ;Aを算術左シフト *2
+$C0/2B6E STA $36    [$00:0036]   ;Aを[$00:0036]に書き込み
+$C0/2B70 ASL A                   ;Aを算術左シフト *2
+$C0/2B71 CLC                     ;キャリーフラグクリア
+$C0/2B72 ADC $36    [$00:0036]   ;A + [$00:0036]
+$C0/2B74 SEC                     ;キャリーフラグON
+$C0/2B75 SBC $32    [$00:0032]   ;A - [$00:0032]
+$C0/2B77 SEC                     ;キャリーフラグON
+$C0/2B78 SBC $34    [$00:0034]   ;A - [$00:0034]
+$C0/2B7A STA $32    [$00:0032]   ;Aを[$00:0032]に書き込み
+$C0/2B7C SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/2B7E PHB                     ;DBレジスタをスタックにプッシュ
+$C0/2B7F LDA #$D5                ;Aに$D5をロード
+$C0/2B81 PHA                     ;Aレジスタをスタックにプッシュ
+$C0/2B82 PLB                     ;DBレジスタにスタックからプル
+$C0/2B83 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/2B85 LDA $0008  [$D5:0008]   ;Aに[$D5:0008]をロード
+$C0/2B88 CLC                     ;キャリーフラグクリア
+$C0/2B89 ADC $32    [$00:0032]   ;A + [$00:0032]
+$C0/2B8B TAX                     ;Aの値をXレジスタに転送
+$C0/2B8C SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/2B8E LDA #$10                ;Aに$10をロード
+$C0/2B90 STA $32    [$00:0032]   ;Aを[$00:0032]に書き込み
+;ループ処理　ループ回数[$00:0032]（$10）
+$C0/2B92 REP #$20                ;Aを16bit幅に変更、Mフラグをクリア
+$C0/2B94 LSR $30    [$00:0030]   ;[$00:0031][$00:0030]を論理右シフト　(/2)　覚えた技2バイト値
+$C0/2B96 SEP #$20                ;MフラグON　Aレジスタは8bit幅
+$C0/2B98 BCC $0B    [$2BA5]      ;キャリーフラグが立っていないとき[$2BA5]分岐
+$C0/2B9A LDA $0005,x[$D5:02B4]   ;Aに[$D5:02B4]～をロード　味方キャラデータ05～
+$C0/2B9D BEQ $06    [$2BA5]      ;ゼロフラグが立っているとき[$2BA5]分岐
+$C0/2B9F CMP $00013E[$00:013E]   ;Aと[$00:013E]を減算比較（ステータスレジスタ変更のみ）
+$C0/2BA3 BEQ $0B    [$2BB0]      ;ゼロフラグが立っているとき[$2BB0]分岐→一致技分岐
+$C0/2BA5 INX                     ;Xをインクリメント +1
+$C0/2BA6 DEC $32    [$00:0032]   ;[$00:0032]をデクリメント -1
+$C0/2BA8 BNE $E8    [$2B92]      ;ゼロフラグが立っていないとき[$2B92]分岐
+;ループ処理ここまで
+;サモは[$D5:02BE]がシマリス脚
+
+;一致時　次処理へ
+$C0/2BB0 PLB                     ;DBレジスタにスタックからプル
+$C0/2BB1 TYX                     ;Yレジスタの値をXレジスタに転送
+$C0/2BB2 LDY $8E00,x[$7F:B41C]   ;Yに[$7F:B41C]をロード
+$C0/2BB5 BRL $EFE9  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+</pre></div>
+
+<p>ループ処理中の<code>[$00:0031]</code><code>[$00:0030]</code>は、サモが覚えている技の状態（シナリオ別キャラデータ<span class="formula">$0D</span>,<span class="formula">$0E</span>）で、2バイト値で覚えている技のビットに<span class="formula">1</span>が立っている。<br>
+論理右シフトして下のレベルから順に<span class="formula">1</span>が立っているかどうか判定（<code><span class="r">$C0/2B98</span></code>）、覚えていたらその技が技ID<span class="formula">$91</span>「シマリス脚」を判定（<code><span class="r">$C0/2BA3</span></code>）、という順で全レベルの技（味方キャラデータ05～20）をチェックする。<br>
+これにより、心山拳師範が「シマリス脚」を覚えているかどうかがチェックできる。<br>
+まず技を習得しているかどうかのチェックにより、サモなら</p>
+
+<p>サモ「今のオラには　この岩は<br>
+　ちょっとムリだッチ‥‥</p>
+
+<p>という、「技未修得なので岩を破壊できない」セリフの表示か、技一覧画面を出すかの分岐ができる。<br>
+続きの処理は以下。</p>
+
+<div class="code-container"><pre>
+;一致しない
+$7F:B41E 43 87 1A          ;1A87をYレジスタ呼び出して次コマンド実行へ
+;Y:2621 シマリス脚習得
+$7F:B421 92 7E             ;[$00:0200]とYを+1してから、$8E00,01xx*2をYレジスタ呼び出して次コマンド実行へ（サブルーチン内でサブルーチン実行）
+</pre></div>
+
+<p>このようになる。<br>
+<code>Y:1A87</code>は「技未修得なので岩を破壊できない」セリフの呼び出しということである。ここでは省略する。<br>
+「シマリス脚」習得済みなら<code>$7F:FD11</code>にジャンプする。</p>
+
+<div class="code-container"><pre>
+$7F:FD11 98 03 22 6F       ;[$00:0A10]（主人公ID）とxxが一致する時はyyyyをYレジスタに、一致しない時は次処理へ
+;[$00:0A10] = $03は心山拳師範　Y:6F22読み込んで$7F:FD22へ
+$7F:FD22 2B 01             ;スプライト番号指定（主人公を$2Cに登録）
+$7F:FD24 00                ;サブルーチン戻り
+
+$7F:B423 2C 0A             ;上を向く
+$7F:B425 C0 63 2C          ;セリフウィンドウ　ウィンドウ位置上　「この岩なら‥‥
+$7F:B428 DC                ;セリフウィンドウ削除
+$7F:B429 92 26             ;[$00:0200]とYを+1してから、$8E00,01xx*2をYレジスタ呼び出して次コマンド実行へ（サブルーチン内でサブルーチン実行）
+
+$7F:F030 98 03 60 55       ;[$00:0A10]（主人公ID）と03が一致する時は5560をYレジスタに、一致しない時は次処理へ
+
+;Y:5560
+$7F:E360                   ;サブルーチン戻り
+
+$7F:B42B 2C 28             ;スプライト重ね順（後から乗った方が上）
+$7F:B42D 2C 15 2E 06       ;座標(2E, 06)へ、[$00:0208]が$00ならX軸移動→Y軸移動を行う
+$7F:B431 2C 0A             ;上を向く
+$7F:B433 38                ;場面チェンジエフェクト・黒フェード（短）
+$7F:B434 9E 80 26          ;技一覧画面　選択した技を[$00:013E]へ 画面キャンセルしたらY:2680読み込み
+$7F:B437 38                ;場面チェンジエフェクト・黒フェード（短）
+$7F:B438 9F 01 91 40 26    ;技一覧選択技ID[$00:013E]が$91と一致していたらYに2640を読み込んでジャンプ
+;技一致しない
+$7F:B43D 43 7A 26          ;267AをYレジスタ呼び出して次コマンド実行へ
+</pre></div>
+
+<p>技一覧画面を開くまでの処理は、心山拳師範が主人公かどうかでキャラ（スプライト）の移動を分岐処理している。説明は省く。<br>
+<code>$7F:B434</code>のコマンド<span class="formula">$9E</span>で技一覧画面が開く。<br>
+<code>$7F:B438</code>のコマンド<span class="formula">$9F</span>が、選択した技の処理である。<code>[$00:013E]</code>に選択した技のIDが入り比較していく方式。<br>
+コマンド<span class="formula">$9F</span>の引数指定は、コマンド<span class="formula">$7E</span>の持ち物欄からの指定と似ており、複数の正解が指定可能である。</p>
+
+<p><code>9F nn x1...xn yyy1...yyyn</code>　技一覧を開き選択中の技ID<code>[$00:013E]</code>がxnと一致していたらYにyyynを読み込んでジャンプ<br>
+（nnに判定したい技数　1からnnまでループ処理）</p>
+
+<p>とはいえ、技のダンジョンの岩は、どれも正解の技は1種だけなので、どの岩を調べた時も、</p>
+
+<div class="mono">9F 01 x1 yyy1</div>
+
+<p>この形式で指定を行っている。</p>
+
+<div class="mono">9F 01 91 40 26</div>
+
+<p>であれば、選択した技IDが<span class="formula">$91</span>（シマリス脚）なら<code>Y:2640</code>にジャンプ、そうでないなら次コマンド読み込みである。<br>
+一致したら技を破壊する処理、そうでないなら、サモなら「これじゃ無理ッチか‥‥のセリフウィンドウ表示である。<br>
+岩破壊時の処理は、技により効果音が変わることや、破壊する場所に対しBG1を変更することなどから、各岩で別処理になっているが、流れとしてはどこでも同じ。</p>
+
+<div class="code-container"><pre>
+;選択した技[$00:013E]が$91	シマリス脚
+;Y:2640 
+$7F:B440 96                      ;次の処理まで$3Cフレーム（60フレーム, 1秒）待機
+$7F:B441 92 24                   ;[$00:0200]とYを+1してから、$8E00,01xx*2をYレジスタ呼び出して次コマンド実行へ（サブルーチン内でサブルーチン実行）
+;（ジャンプ先処理省略 $7F:EFB9～$7F:EFC4）
+$7F:B443 96                      ;次の処理まで$3Cフレーム（60フレーム, 1秒）待機
+$7F:B444 81 A0                   ;効果音IDxxを演奏
+$7F:B446 92 5C                   ;[$00:0200]とYを+1してから、$8E00,01xx*2をYレジスタ呼び出して次コマンド実行へ（サブルーチン内でサブルーチン実行）
+;（ジャンプ先処理省略 $7F:FA5C～$7F:FA6F）
+$7F:B448 96                      ;次の処理まで$3Cフレーム（60フレーム, 1秒）待機
+$7F:B449 E1 5D                   ;$00:12xxに$01を書き込んで該当のシナリオ進行フラグをONにする
+$7F:B44B E4 65 07                ;マップID$xx, スプライト番号$yyのスプライト存在状態フラグ（5バイト目Bit7）に0を立てる処理
+$7F:B44E 81 F2                   ;効果音IDxxを演奏
+$7F:B450 36 C0 00 D0 00 03 F6 FF ;画面上下揺れ効果
+$7F:B458 61 80 2E 04 14          ;グラフィックをBG1に呼び出す処理（一時的な変更） 03 13 6E 7E 
+$7F:B461 61 80 2D 06 31          ;グラフィックをBG1に呼び出す処理（一時的な変更） 7D 6E 7F 
+$7F:B469 40 B4                   ;次の処理までxxフレーム待機
+$7F:B46B 36 00                   ;画面上下揺れ効果終了
+$7F:B46D 92 23                   ;[$00:0200]とYを+1してから、$8E00,01xx*2をYレジスタ呼び出して次コマンド実行へ（サブルーチン内でサブルーチン実行）
+;（ジャンプ先処理省略 $7F:EFA5～$7F:EFB8）
+$7F:B46F 93                      ;次の処理まで$1Eフレーム（30フレーム, 0.5秒）待機
+$7F:B470 2C 12 03                ;スプライト番号xxに変更
+$7F:B473 2C 0B                   ;下を向く
+$7F:B475 2A 18                   ;[$00:0A60]のBGMIDを音量$20から$FFへレジューム演奏
+$7F:B477 43 81 26                ;xxxxをYレジスタ呼び出して次コマンド実行へ
+</pre></div>
+
+<h3>ブリキ大王関係</h3>
+
+<p>近未来編終盤でブリキ大王に乗り込んで以降は、マップ上のブリキ大王が2×2マスサイズ、かつ1マス浮いて移動することなどもあり特殊な処理が幾つか見られる。<br>
+ワールドマップ上でのエンカウントは座標で決めている。</p>
+
+<p>操作キャラがブリキ大王に切り替わるタイミング、ワールドマップのチビッコハウス前にブリキ大王が表示されるタイミングの処理が以下。</p>
+
+<div class="code-container"><pre>
+$7F:D4EC 60 00 13 14    ;マップID$00（ワールドマップ）, 座標($13, $14)を呼び出し
+$7F:D4F0 62 80 13 12 22 ;グラフィックをBG1に呼び出す処理 3B 3C 4B 4C ※チビッコハウス（火災後）
+$7F:D4F9 6E             ;ブリキ大王のマップ上スプライトをVRAMにロード
+$7F:D4FA 68 04          ;ブリキ大王のスプライトをマップにセット
+$7F:D4FC 39             ;場面チェンジエフェクト・黒フェード
+$7F:D4FD E1 53          ;$00:1253に$01を書き込んで該当のシナリオ進行フラグをONにする
+;$00:1253	ブリキ大王操作パート開始
+$7F:D4FF E1 FF          ;$00:12FFに$01を書き込んで該当のシナリオ進行フラグをONにする
+;$00:12FF	ブリキ大王操作パート中
+$7F:D501 6D 0A 18       ;[$00:0A68]に$0A（BGMID）、[$00:0A69]に$18セット　$0A	WAIT FOR TRUTH　$18	GO!GO!ブリキ大王!!
+$7F:D504 90 18          ;BGMID:$18を音量$FF（通常音量）で演奏開始　$18	GO!GO!ブリキ大王!!
+$7F:D506 81 E8          ;効果音ID$E8を演奏
+$7F:D508 2A 01          ;[$00:0A1E]に$01書き込み(ブリキ大王が浮き上がるモーション)
+$7F:D50A EE C9          ;[$00:0A0E]に$C9書き込み　イベント番号呼び出し？
+$7F:D50C 00             ;サブルーチン戻り
+</pre></div>
+
+<p>コマンド<span class="formula">$6E</span>で、ブリキ大王の下向き・上向き・左右向きのスプライトをVRAMにロードし、コマンド<span class="formula">$68 xx</span>でマップにセットする。引数が向き（のはず）。</p>
+
+<p>コマンド<span class="formula">$6D</span>はフィールド曲を「GO!GO!ブリキ大王!!」にセットする処理（のはず）</p>
+
+<p>コマンド<span class="formula">$2A 01</span>で、ブリキ大王がフィールドで1マス分浮く処理が入る。<br>
+浮くと<code>$00:0A1D</code>に<span class="formula">$20</span>が入り（タイマー）、<code>$00:0A1E</code>は<span class="formula">$00</span>に戻るので、<span class="formula">$20</span>フレームで1マス分上に浮く処理を<code>[$00:0A1D]</code><code>[$00:0A1E]</code>の数値で制御しているようである。</p>
+
+<p>コマンド<span class="formula">$EE xx</span>だが、<code>[$00:0A0E]</code>にxxを書き込む処理である。<br>
+<code>[$00:0A0E]</code>はここ以外だと、最終編で異次元空間にヘッドプラッカーがいる時に<span class="formula">$01</span>が入るのだが、おそらくイベント番号（のようなもの）を呼び出す処理。<br>
+ブリキ大王以降のイベントを呼び出しているようである。</p>
+
+<p>更に、ブリキ大王でマップを移動中は、1マス移動する度にブリキ大王の座標位置から、敵とのエンカウントを判定している。<br>
+最初の翔電×3戦まで、以下スクリプトコマンドが1マス移動毎に判定をしている。</p>
+
+<div class="code-container"><pre>
+$7F:D654 FE 6A 5D 0B          ;シナリオ進行フラグ[$00:126A]に$00が入っていたら次コマンド、[$00:12xx]に$01が入っていたら0B5DをYレジスタに読み込み
+;$00:126A	ブリキ大王戦　怒竜（寺の前） 撃破
+$7F:D658 77 01 12 6A 48 5D 0B ;味方キャラ番号$01のY座標と$12を比較
+;$12 = ($01のY座標)の時、次コマンド読み込み
+;$12 &gt; ($01のY座標)の時、Yレジスタに486A読み込み次処理
+;$12 &lt; ($01のY座標)の時、Yレジスタに0B5D読み込み次処理
+;ブリキ大王Y座標が$12
+$7F:D65F FE 6B 5D 0B          ;$00:126Bの値が00なら0B5D読み込んで次処理　00以外なら次コマンド処理へ
+;$00:126B	ブリキ大王戦　翔電×3 撃破
+$7F:D663 50 82 98             ;イベント戦闘指定　敵パーティ編成ID82　98:BGMID　「逃げる」不可
+;yyのBit7に1が立っている時は現在のBGMから連続 「GO!GO!ブリキ大王!!」のまま
+</pre></div>
+
+<p>コマンド<span class="formula">$77</span>は、Y座標による処理分岐で、</p>
+
+<p>コマンド<span class="formula">$77 aa yy nnnn mmmm</span><br>
+aa:味方キャラ番号（有効なのは<span class="formula">$01</span>～<span class="formula">$04</span>）<br>
+<span class="formula">yy = (aaのY座標)</span>の時、次コマンド読み込み<br>
+<span class="formula">yy &gt; (aaのY座標)</span>の時、<code>Y</code>レジスタにnnnn読み込み次処理<br>
+<span class="formula">yy &lt; (aaのY座標)</span>の時、<code>Y</code>レジスタにmmmm読み込み次処理</p>
+
+<p>と、指定キャラのY座標で処理を分岐させている。<br>
+ブリキ大王戦ではワールドマップを上方向、つまりY方向がマイナスになる方向へ向かい、御出居寺に入るとラストバトルである。<br>
+ワールドマップの道幅は狭いものの、上方向へ向かうルートはいくつかあるので、Y座標でイベント発生処理分岐をさせているようだ。<br>
+このため、チビッコハウスの右側から上方向へ向かっても、左側から上方向へ向かっても、ブリキ大王のY座標が<span class="formula">$12</span>の時、必ず翔電×3戦が発生することになる。<br>
+他の戦闘の設定方法も同じ。</p>
+
+<p>コマンド<span class="formula">$76</span>だと、X座標で分岐処理で、引数指定方法はコマンド<span class="formula">$77</span>と同じ。</p>
+
+<h3>回想シーンのカラーパレット</h3>
+
+<p>中世編などでは、回想シーンで色味がセピアカラーになるが、この時の処理は固定色ではなく、カラーパレット自体を切り替えている。<br>
+その指示はコマンド<span class="formula">$2A 33</span>で、<code>[$00:10E2]</code>のON/OFFを切り替える。<br>
+つまり、<code>[$00:10E2]</code>が<span class="formula">$01</span>だと、セピアカラー用カラーパレットがONになる。<br>
+セピアカラーから元のカラーパレットに戻す時も<span class="formula">$2A 33</span>である。</p>
+
+<p>中世編で、ルクレチア城テラス右上へ移動すると回想シーンが見られるが、その時のスクリプトコマンドは以下でセピアカラーのカラーパレットを指示している。</p>
+
+<div class="code-container"><pre>
+$7F:B090 2A 33         ;[$00:10E2]のON/OFF（カラーパレットを回想用セピアカラーに切り替え）
+$7F:B092 60 01 14 8E   ;マップID$01（ルクレチア城　テラス）, 座標($14, $8E)を呼び出し
+;（後略）
+</pre></div>
+
+<h3>最終編で他シナリオ用スプライトなど呼び出し</h3>
+
+<p>コマンド<span class="formula">$4B xx</span>は、最終編で他シナリオデータ（スプライトなど）を呼び出すために使っている。<br>
+引数xxにはシナリオ番号を入れる。<br>
+例えば、オルステッド以外を主人公にすると、最終編冒頭で各シナリオのラストシーンが流れる。<br>
+この後に異次元空間に飛ばされるが、このタイミングで最終編用のデータ呼び出しを行っている。</p>
+
+<div class="code-container"><pre>
+$7F:9477 4B 08           ;最終編用シナリオ初期値セット（最終編データ呼び出し）
+$7F:9479 60 02 09 1A     ;マップID$02（異次元空間）, 座標($09, $1A)を呼び出し 
+$7F:947D 92 02           ;[$00:0200]とYを+1してから、$8E00,01xx*2をYレジスタ呼び出して次コマンド実行へ（サブルーチン内でサブルーチン実行）
+</pre></div>
+
+<p>最終編ラストバトルの7連戦時に、各シナリオのラストバトル前後のイベントを見ることになるが、この時も<span class="formula">$4B xx</span>で一時的に他シナリオのデータを呼び出している。<br>
+後で紹介するハルマゲドン時も同じ。</p>
+
+<p>実際の処理としては、<code>[$00:0ACF]</code>に<span class="formula">xx</span>, <code>[$00:0ACE]</code>に「<span class="formula">xx &#x7c; 80</span>」,更に、<code>[$00:0A4C]</code>～<code>[$00:0A4F]</code>、<code>[$00:01B4]</code>～<code>[$00:01B7]</code>に<span class="formula">$FF</span>を書き込む処理を行っている。</p>
+
+
+<h3>最終編主人公による分岐</h3>
+
+<p>最終編は主人公及びパーティメンバーによる分岐が多数あり、そのための専用コマンドも多い。<br>
+コマンド<span class="formula">$2E</span>も最終編用コマンドのひとつで、引数なしで、以下の処理を行う。</p>
+
+<ul>
+	<li>最終編主人公IDが<span class="formula">$01</span>以上の時：<br>(<span class="formula"><code>[$00:0A10]</code>(最終編主人公ID)-1)*2</span>を<code>Y</code>レジスタに加算しジャンプ</li>
+	<li>最終編主人公IDが<span class="formula">$00</span>（オルステッド）の時：<br><span class="formula"><code>Y</code>レジスタ+$000E</span></li>
+</ul>
+
+<p>コマンド<span class="formula">$2E</span>の後に、2バイト値で<code>Y</code>レジスタ加算値が最終編主人公ID順（ただし<span class="formula">$01</span>以上）に並び、最後にオルステッドの場合の処理が入る、というコマンドと考えて良い。</p>
+
+<p>たとえば、最終編の魔王山の7つの像の部屋で、中央の像を調べた時の処理は主人公やパーティメンバーで分岐する。</p>
+
+<div class="code-container"><pre>
+$7F:B759 2E ;最終編主人公ID分岐
+;最終編主人公IDが$01	ポゴ +29C2
+;最終編主人公IDが$02	キューブ +29CD
+;最終編主人公IDが$03	心山拳師範 +29DC
+;最終編主人公IDが$04	サンダウン +29ED
+;最終編主人公IDが$05	高原日勝 +29F0
+;最終編主人公IDが$06	アキラ +29F3
+;最終編主人公IDが$07	おぼろ丸 +29F6
+;最終編主人公IDが$00	オルステッド Yレジスタに+$000E($7F:B768)
+</pre></div>
+
+<p>オルステッド主人公時は中央の像を調べるとイベント後に隠呼大仏操作でブリキ大王戦になる。（<code>$7F:B768</code>～）</p>
+
+<div class="code-container"><pre>
+$7F:B768 FF 44 6F 29       ;[$00:1244]に$00が入っていたらY:296F/[$00:12xx]に$01が入っていたら次コマンド
+;（中略）
+$7F:B7A0 2A 29 F6 2B 00 88 ;戦闘指定（主に最終編関係）
+</pre></div>
+
+<p>戦闘までのイベントは中略するが、この時の戦闘指定方法はこれまでのイベント戦闘用コマンドの<span class="formula">$50 xx yy</span>や<span class="formula">$51 xx yy</span>ではない。<br>
+コマンド<span class="formula">$2A 29</span>を使っている。</p>
+
+<p>コマンド<span class="formula">$2A 29 aa bb cc dd</span><br>
+<span class="formula">aa</span>: 敵パーティID<br>
+<span class="formula">bb</span>: BGMID<br>
+<span class="formula">cc</span>: 操作するキャラ番号(<span class="formula">$00</span>を設定すると敵側操作モード <span class="formula">$01</span>以上は味方キャラID)<br>
+<span class="formula">dd</span>: <code>[$00:0041]</code>に入る値 戦闘背景ID<span class="formula"><code>[$00:0354]</code> = <code>[$00:0041]</code> &amp; $FC/4</span>で計算される</p>
+
+<p>引数指定がコマンド<span class="formula">$50</span>や<span class="formula">$51</span>より多い。<br>
+ccに操作するキャラ番号が入り、<span class="formula">$00</span>を設定することで敵操作モードになる。<br>
+ただしaaで指定する敵パーティIDが敵操作モードに対応していないとエラーになり、「逆転　LRで抜け」と画面表示されて戦闘が始まらない（LR同時押しで戦闘画面終了）。<br>
+ddは主に戦闘背景を決める値で、<code>[$00:0041]</code>に書き込まれるのだが、戦闘背景ID<span class="formula"><code>[$00:0354]</code> = <code>[$00:0041]</code> &amp; $FC/4</span>　で計算される。<br>
+こちらも戦闘背景IDに当てはまらない数値だと、戦闘開始前に「ＮＯ　？？　ＬＲで抜け」（？？にエラー番号）と画面表示されて戦闘が始まらない（LR同時押しで戦闘画面終了）。</p>
+
+<p><code>2A 29 F6 2B 00 88</code><br>
+であれば、</p>
+
+<ul>
+	<li><span class="formula">aa</span>: <span class="formula">$F6</span>　敵パーティは「ブリキ大王×1, 隠呼大仏×1」</li>
+	<li><span class="formula">bb</span>: <span class="formula">$2B</span>　BGMはMEGALOMANIA</li>
+	<li><span class="formula">cc</span>: <span class="formula">$00</span> (敵側操作モード)</li>
+	<li><span class="formula">dd</span>: <span class="formula">$88</span></li>
+</ul>
+
+<p>ということになる。</p>
+
+<p>細かく引数が設定できることや、デバッグテキストや処理があることから、デバッグ中に戦闘のテストモード的に使っていたコマンドなのかもしれない。<br>
+ただ、BGMIDにBGMが設定されていない<span class="formula">$4E</span>以上を設定してもエラーにはならない（無音になる）</p>
+
+<h4>ハルマゲドン</h4>
+
+<p>オルステッド主人公の話のついでで、ハルマゲドンが発動した時の処理を紹介する。<br>
+ハルマゲドン発生時、戦闘画面から抜けた後はスクリプトコマンドで指示をしている。</p>
+
+<div class="code-container"><pre>
+$7F:DEE7 2A 26             ;BGM演奏時、サウンドファンクションコマンド$8CのON・OFF
+$7F:DEE9 90 3D             ;BGMID:$3D (ARMAGEDDON) を音量$FF（通常音量）で演奏開始
+$7F:DEEB 4D                ;[$00:0A04]に$00を書き込み[$00:2131]初期化
+;原始編ハルマゲドン処理
+$7F:DEEC 4B 01             ;最終編用シナリオ初期値セット　原始編呼び出し
+$7F:DEEE 60 20 19 1A       ;マップID20 (ラストバトル用　原始編　崖下), 座標(19, 1A)を呼び出し
+$7F:DEF2 92 74             ;$8E00,01xx*2をYレジスタ呼び出して次コマンド実行へ
+
+$7F:FC1B 6F 26 6E          ;Y:6E26までの処理を並行して行う
+$7F:FC1E 01 17             ;スプライト番号$01 スプライト表示OFF
+$7F:FC20 03 17             ;スプライト番号$03 スプライト表示OFF
+$7F:FC22 04 17             ;スプライト番号$04 スプライト表示OFF
+$7F:FC24 05 17             ;スプライト番号$05 スプライト表示OFF
+;Y:6E26
+$7F:FC26 00                ;サブルーチン戻り
+
+$7F:DEF4 06 3D 19 1D       ;スプライト番号$06 座標($19, $1D)へ移動
+$7F:DEF8 07 3D 19 1C       ;スプライト番号$07 座標($19, $1C)へ移動
+$7F:DEFC 08 3D 18 1D       ;スプライト番号$08 座標($18, $1D)へ移動
+$7F:DF00 09 3D 1A 1D       ;スプライト番号$09 座標($1A, $1D)へ移動
+$7F:DF04 0A 17             ;スプライト番号$0A スプライト表示OFF
+$7F:DF05 61 80 16 21 71    ;グラフィックをBG1に呼び出す処理 BA B9 16 16 16 2B 0A 
+$7F:DF11 61 80 17 20 51    ;グラフィックをBG1に呼び出す処理 B7 16 16 16 19 
+$7F:DF1B 61 80 18 1F 31    ;グラフィックをBG1に呼び出す処理 7D 7E 7F 
+$7F:DF23 61 00 16 1D 75    ;グラフィックをBG1に呼び出す処理 01（埋める）
+$7F:DF29 39                ;場面チェンジエフェクト・黒フェード
+$7F:DF2A 2A 11             ;ハルマゲドン爆発演出
+;
+;ＳＦ編ハルマゲドン処理
+$7F:DF2C 4B 02             ;最終編用シナリオ初期値セット　ＳＦ編呼び出し
+$7F:DF2E 60 2B 02 54       ;マップID$2B(ラストバトル用　ＳＦ編　リフレッシュルーム), 座標(02, 54)を呼び出し
+;（中略 全シナリオのハルマゲドン演出）
+;
+$7F:E028 38                ;場面チェンジエフェクト・黒フェード（短）
+$7F:E029 8A 80 80          ;$80フレームかけて音量を$80に変更
+$7F:E02C 40 96             ;次の処理まで$96フレーム待機
+$7F:E02E 40 5A             ;次の処理まで$5Aフレーム待機
+$7F:E030 D6 FA             ;ウィンドウなし　画面上部に黒文字/白で影・背景透過・遅め表示
+;テキスト番号$1FA $D1:FADD～FDFC
+;（ハルマゲドン用スタッフロール）
+
+$7F:E032 F2                ;全スプライト停止
+$7F:E033 8A 00 80          ;$80フレームかけて音量を$00に変更
+$7F:E036 40 F0             ;次の処理まで$F0フレーム待機
+$7F:E038 B9 8A 01 D2       ;モノローグ用（白文字/黒影）表示位置（座標$8A, $01） テキスト番号$0D2
+;テキスト番号$0D2 $D1:D9B7～D9E1
+;《改行》　　‥ＡＦＴＥＲ　ＡＬＬ‥　《改行》
+;　ＥＶＥＲＹＴＨＩＮＧ　ＷＡＳ　　　ＢＬＯＷＮ　ＡＷＡＹ‥《区切り》
+
+$7F:E03C F2                ;全スプライト停止
+$7F:E03D 5E                ;次の処理まで$78フレーム（120フレーム, 2秒）待機
+$7F:E03E 39                ;場面チェンジエフェクト・黒フェード（フェード中キャラ停止）
+$7F:E03F 5E                ;次の処理まで$78フレーム（120フレーム, 2秒）待機
+$7F:E03C 2A 26             ;BGM演奏時、サウンドファンクションコマンド$8CのON・OFF
+$7F:E03E 2A 42             ;ゲームリセット
+$7F:E03E 00                ;サブルーチン戻り
+</pre></div>
+
+<p>コマンド<span class="formula">$2A 11</span>が、ハルマゲドンで爆発しスプライトがドット欠けしながら消えてホワイトアウト、というイベントの呼び出しになる。<br>
+コマンド<span class="formula">$4B xx</span>で各シナリオのデータを呼び出してから、ラストバトルの場面のマップやスプライトを呼び出してコマンド<span class="formula">$2A 11</span>を繰り返している。<br>
+すべてのシナリオ分処理したら、<code>$7F:E028</code>～から、黒画面でスタッフロールを表示。<br>
+スタッフロール後はハルマゲドンの最後のテキストを表示して、最終的に<code>$7F:E03E</code>のコマンド<span class="formula">$2A 42</span>でゲームリセット処理を行い、タイトル画面へ戻っている。</p>
+
+<h3>ベストエンドでのオルステッド消滅</h3>
+
+<p>最終編で最後の7連戦に勝つと、オルステッドが最後にドット欠けしながら消えていくが、調べてみるとコマンド<span class="formula">$2A 19</span> で指定していることがわかる。</p>
+
+<div class="code-container"><pre>
+$7F:C4D1 DC             ;セリフウィンドウ削除
+$7F:C4D2 40 5A          ;次の処理まで$5Aフレーム待機
+$7F:C4D4 81 A2          ;効果音ID$A2を演奏
+$7F:C4D6 0D 12 2E       ;スプライト番号$2Eに変更
+$7F:C4D9 40 B4          ;次の処理まで$B4フレーム待機
+$7F:C4DB 90 1F          ;BGMID:$1Fを音量$FF（通常音量）で演奏開始
+$7F:C4DD 5E             ;次の処理まで$78フレーム（120フレーム, 2秒）待機
+$7F:C4DE 2A 19          ;オルステッドのスプライト消滅
+$7F:C4E0 40 B4          ;次の処理まで$B4フレーム待機
+$7F:C4E2 4C 83 00 00 00 ;固定色処理初期設定
+$7F:C4E7 4E 86 06 06    ;$20フレームかけて変更する固定色処理用設定
+$7F:C4EB 40 B4          ;次の処理まで$B4フレーム待機
+$7F:C4ED B9 8A 01 14    ;モノローグ用（白文字/黒影）表示位置（座標$8A, $01） テキスト番号$114
+$7F:C4F1 F2             ;全スプライト停止
+$7F:C4F2 5E             ;次の処理まで$78フレーム（120フレーム, 2秒）待機
+</pre></div>
+
+<p>ただ、<code>$7F:C4D6</code>でオルステッドのマップスプライト番号を<span class="formula">$2E</span>（伏せているポーズ）に変更しておかないと、コマンド<span class="formula">$2A 19</span> がきちんと働かないようである。</p>
+
+<p>その後のベストエンド切り替えも一緒に紹介しておく。<br>
+7人の主人公が元の世界に帰って、魔王山山頂に画面が切り替わるタイミングである。<br>
+ここでベストエンド用のスクリプトコマンド<span class="formula">$2A 3B</span> が読み込まれる。</p>
+
+<div class="code-container"><pre>
+$7F:C694 40 B4          ;次の処理まで$B4フレーム待機
+$7F:C696 39             ;場面チェンジエフェクト・黒フェード
+$7F:C697 5E             ;次の処理まで$78フレーム（120フレーム, 2秒）待機
+$7F:C698 2A 3B          ;ベストエンドスクリプトコマンド読み込み
+$7F:C69A 00             ;サブルーチン戻り
+;
+;ここからベストエンドスクリプトコマンド
+;
+;LDY $8E00,x[$7F:8E00] 20 00
+$7F:8E20 60 13 32 4F ;マップID$13（魔王山　山頂）, 座標(32, 4F)を呼び出し
+;（後略）
+</pre></div>
+
+<p>最終編のスクリプトコマンドが<code>$7F:FE19</code>まであり、ベストエンド用スクリプトコマンドが<span class="formula">$8AF</span>バイトあるため、最終編とベストエンドのスクリプトコマンドをあわせると、WRAM領域のバンク<span class="formula">$7F</span>を越えてしまう。<br>
+このため分けて呼び出しをするのだろう。<br>
+推測ではあるが、最終編用スクリプトコマンド自体がかなり容量ギリギリなので、ベストエンドだけスクリプトコマンドを分けることは最初に決めていたのではないだろうか。</p>
+
+
+<script>//リストタイトル静的生成
+document.addEventListener("DOMContentLoaded",function(){let e=document.getElementById("captiondata"),t=document.body.querySelectorAll(".maincontents h3, .maincontents h4"),l=document.createElement("ul");l.id="captionlist";let n=-1,a=null;t.forEach((e,t)=>{if("H3"===e.tagName){n++;let i=document.createElement("li"),d=`no_${n}`;e.id=d;let p=document.createElement("a");p.href=`#${d}`,p.textContent=e.textContent,i.appendChild(p),l.appendChild(i),a=null}else if("H4"===e.tagName){a||(a=document.createElement("ul"),l.lastElementChild.appendChild(a));let c=a.children.length,o=`no_${n}_${c}`;e.id=o;let h=document.createElement("li"),r=document.createElement("a");r.href=`#${o}`,r.textContent=e.textContent,h.appendChild(r),a.appendChild(h)}}),e.appendChild(l)});
+</script>
+
+<script>//ソースコード色分け処理
+window.addEventListener("DOMContentLoaded",()=>{let P=document.querySelectorAll(".code-container pre"),n=RegExp("\\b(LDA|LDX|LDY|STA|STX|STY|STZ|TAX|TAY|TYA|TXA|TSX|TXS|TXY|TYX|TAD|TDA|TAS|TSA|XBA|PEA|PEI|PER|PHA|PHP|PHX|PHY|PLA|PLP|PLX|PLY|PHB|PHD|PHK|PLB|PLD|ADC|SBC|INC|INX|INY|DEC|DEX|DEY|ORA|AND|EOR|BIT|TRB|TSB|CMP|CPX|CPY|SEC|CLC|SEP|REP|SED|CLD|SEI|CLI|CLV|XCE|BCC|BCS|BEQ|BNE|BMI|BPL|BVC|BVS|BRA|BRL|JMP|JML|JSR|JSL|RTS|RTL|RTI|ASL|LSR|ROL|ROR|MVP|MVN|NOP|STP|BRK|COP|WAI|WDM)\\b","g");P.forEach(P=>{let L=P.innerHTML.split("\n").map(P=>{if(""===P.trim())return P;
+//let L=(P=P.replace(/^(\$..\/....)/,'<span class="r">$1</span>')).split(/(;.*)/);
+let L=(P=P.replace(/(^(\$..\/....)|^(\$7F:....))/,'<span class="r">$1</span>')).split(/(;.*)/);
+return L[0]&&(L[0]=L[0].replace(n,'<span class="mnemonic">$1</span>')),L[1]&&(L[1]=`<span class="comment">${L[1]}</span>`),L.join("")});P.innerHTML=L.join("\n")})});
+</script>
+
+<div class="pagelink">
+	<div id="pageprev"><a href="script05.html"><span class="button">&#9664;戻る</span></a></div>
+	<div id="pagecenter"><a href="index.html"><span class="button">&#9650;目次</span></a></div>
+<!-- 	<div id="pagenext"><a href="script07.html"><span class="button">&#9654;次 各種コマンド(4)</span></a></div> -->
+</div>
+
+</div>
+</div>
+
+<div id="leftcolumn">
+<div class="innertube">
+
+<!-- sidebar -->
+
+<!-- <script>let arrowOn=false;</script>
+<script src="../../js/modal.min.js?20250722"></script> -->
+
+<div class="accordion">
+
+<div id="google_search">
+</div>
+<script src="../../js/gsearch.js"></script>
+
+<div class="option">
+<input type="checkbox" id="toggle1" class="toggle">
+<label class="title" for="toggle1" style="color: #5c6266; background: #D8DEE9;">基礎知識</label>
+<div class="content">
+<p>基礎知識</p>
+	<ul>
+		<li><a href="../base01.html">基本操作とシナリオ</a></li>
+		<li><a href="../base07.html">メニュー画面</a></li>
+		<li><a href="../base02.html">データセーブ</a></li>
+		<li><a href="../base03.html">装備</a></li>
+		<li><a href="../base04.html">ステータス</a></li>
+		<li><a href="../base05.html">隊形</a></li>
+		<li><a href="../base06.html">アイテム</a></li>
+	</ul>
+<p>戦闘関係</p>
+	<ul>
+		<li><a href="../battle00.html">戦闘の基本</a></li>
+		<li><a href="../battle01.html">エンカウント</a></li>
+		<li><a href="../battle02.html">向き</a></li>
+		<li><a href="../battle03.html">ターン</a></li>
+		<li><a href="../battle04.html">技（その1）</a></li>
+		<li><a href="../battle04_2.html">技（その2）</a></li>
+		<li><a href="../battle05.html">状態異常</a></li>
+		<li><a href="../battle06.html">ステータス増減</a></li>
+		<li><a href="../battle07.html">フィールドダメージ</a></li>
+		<li><a href="../battle08.html">経験値</a></li>
+		<li><a href="../battle09.html">レベルとステータス上昇</a></li>
+		<li><a href="../battle10.html">回避属性</a></li>
+		<li><a href="../battle11.html">行動異常</a></li>
+		<li><a href="../battle12.html">BREAK DOWN</a></li>
+		<li><a href="../battle13.html">戦闘テクニック</a></li>
+		<li><a href="../program.html">プログラミング関係表記・解説</a></li>
+	</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle2" class="toggle">
+<label class="title" for="toggle2" style="color: #FFF; background: #734fab;" >幕末編</label>
+<div class="content">
+<ul>
+	<li><a href="../bakumatsu/index.html">幕末編トップページ</a></li>
+	<li><a href="../bakumatsu/kouryaku01.html">基本の攻略</a></li>
+	<li><a href="../bakumatsu/0nin.html">0人斬り（不殺）</a></li>
+	<li><a href="../bakumatsu/100nin.html">100人斬り</a></li>
+	<li><a href="../bakumatsu/boss.html">隠しボス</a></li>
+	<li><a href="../bakumatsu/nukenin.html">抜け忍バッドエンド</a></li>
+	<li><a href="../bakumatsu/meishou.html">敵名称一覧</a></li>
+	<li><a href="../bakumatsu/map.html">尾手城マップ一覧</a></li>
+	<li><a href="../bakumatsu/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle3" class="toggle">
+<label class="title" for="toggle3" style="color: #FFF; background: #2fc4fa;" >近未来編</label>
+<div class="content">
+<ul>
+	<li><a href="../kinmirai/index.html">近未来編トップページ</a></li>
+	<li><a href="../kinmirai/kouryaku01.html">攻略</a></li>
+	<li><a href="../kinmirai/zako.html">ザコ敵戦闘</a></li>
+	<li><a href="../kinmirai/item.html">アイテム改造</a></li>
+	<li><a href="../kinmirai/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle4" class="toggle">
+<label class="title" for="toggle4" style="color: #FFF; background: #64BA02;" >原始編</label>
+<div class="content">
+<ul>
+	<li><a href="../genshi/index.html">原始編トップページ</a></li>
+	<li><a href="../genshi/kouryaku01.html">攻略</a></li>
+	<li><a href="../genshi/boss.html">隠しボス・キングマンモー</a></li>
+	<li><a href="../genshi/item.html">アイテム合成</a></li>
+	<li><a href="../genshi/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle5" class="toggle">
+<label class="title" for="toggle5" style="color: #FFF; background: #E38C00;" >西部編</label>
+<div class="content">
+<ul>
+	<li><a href="../seibu/index.html">西部編トップページ</a></li>
+	<li><a href="../seibu/kouryaku01.html">攻略</a></li>
+	<li><a href="../seibu/omake.html">15人と戦ってみる</a></li>
+	<li><a href="../seibu/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle6" class="toggle">
+<label class="title" for="toggle6" style="color: #FFF; background: #cc4d33;" >現代編</label>
+<div class="content">
+<ul>
+	<li><a href="../gendai/index.html">現代編トップページ</a></li>
+	<li><a href="../gendai/kouryaku01.html">攻略</a></li>
+	<li><a href="../gendai/watanabe.html">おまけ・ワタナベイベント</a></li>
+	<li><a href="../gendai/moribe.html">おまけ・森部を一番最後に倒す</a></li>
+	<li><a href="../gendai/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle7" class="toggle">
+<label class="title" for="toggle7" style="color: #FFF; background: #51635C;" >ＳＦ編</label>
+<div class="content">
+<ul>
+	<li><a href="../sf/index.html">ＳＦ編トップページ</a></li>
+	<li><a href="../sf/kouryaku01.html">攻略</a></li>
+	<li><a href="../sf/caps.html">キャプテンスクウェア攻略</a></li>
+	<li><a href="../sf/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle8" class="toggle">
+<label class="title" for="toggle8" style="color: #FFF; background: #3b27b0;" >功夫編</label>
+<div class="content">
+<ul>
+	<li><a href="../kunfu/index.html">功夫編トップページ</a></li>
+	<li><a href="../kunfu/kouryaku01.html">攻略</a></li>
+	<li><a href="../kunfu/shugyo.html">修行について（＆技習得バグ）</a></li>
+	<li><a href="../kunfu/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle9" class="toggle">
+<label class="title" for="toggle9" style="color: #FFF; background: #b59f14;" >中世編</label>
+<div class="content">
+<ul>
+	<li><a href="../chusei/index.html">中世編トップページ</a></li>
+	<li><a href="../chusei/kouryaku01.html">攻略</a></li>
+	<li><a href="../chusei/item.html">中世編→最終編 アイテム変化一覧</a></li>
+	<li><a href="../chusei/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle10" class="toggle">
+<label class="title" for="toggle10" style="color: #FFF; background: #919c93;" >最終編</label>
+<div class="content">
+<ul>
+	<li><a href="../saishu/index.html">最終編トップページ</a></li>
+	<li><a href="../saishu/chui01.html">注意点</a></li>
+	<li><a href="../saishu/nakama.html">仲間を集める</a></li>
+	<li><a href="../saishu/dungeon.html">ダンジョン攻略</a></li>
+	<li><a href="../saishu/boss.html">隠しボス攻略</a></li>
+	<li><a href="../saishu/last.html">ラストバトル</a></li>
+	<li><a href="../saishu/omake.html">おまけのやりこみ</a></li>
+	<li><a href="../saishu/data.html">データ集</a></li>
+</ul>
+</div>
+</div>
+
+<div class="option">
+<input type="checkbox" id="toggle11" class="toggle">
+<label class="title" for="toggle11" style="color: #2d3133; background: #D8DEE9;">データ集</label>
+<div class="content">
+<ul>
+	<li><a href="../data/index.html">データ集トップページ</a></li>
+	<li><a href="../data/chara01.html">キャラクター</a></li>
+	<li><a href="../data/atama.html">装備</a></li>
+	<li><a href="../data/item01.html">アイテム</a></li>
+	<li><a href="../data/enemy_bakumatsu.html">敵</a></li>
+	<li><a href="../data/list01.html">一覧</a></li>
+</ul>
+</div>
+</div>
+
+
+
+<div class="option">
+<input type="checkbox" id="toggle12" class="toggle">
+<label class="title" for="toggle12" style="color: #2e3030; background: #c3c6c7;">プログラミング解説</label>
+<div class="content">
+	<ul>
+		<li><a href="index.html">解説トップページ</a></li>
+		<li><a href="datamap.html">データマップ</a></li>
+		<li><a href="flag.html">フラグ</a></li>
+		<li><a href="d5.html">各種データアドレス</a></li>
+		<li><a href="fontdata.html">文字データ</a></li>
+		<li><a href="program1.html">ボタン判定</a></li>
+		<li><a href="map01.html">マップ構造</a></li>
+		<li><a href="graphic.html">グラフィックについて</a></li>
+		<li><a href="sound.html">サウンドについて</a></li>
+	</ul>
+</div>
+</div>
+
+
+<br>
+<a href="../../index.html" target="_blank" style="text-decoration:none;">
+<div class="sidelink">リメイク版攻略へ</div>
+</a>
+
+</div>
+
+<!-- sidebarここまで -->
+
+<!-- socialButtons -->
+
+<br>
+<div class="sharelist">このページをシェアする</div>
+
+<div class="social">
+	<p><a href="#" target="_blank"><img src="../../img/social_x.svg" alt="Xでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_facebook.svg" alt="facebookでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_hatena.svg" alt="hatenaでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_line.svg" alt="Lineでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_bluesky.svg" alt="Blueskyでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/taitsu.svg" alt="タイッツーでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_misskey.svg" alt="misskey.ioでシェアする" width="88"></a></p>
+	<p><a href="#" target="_blank"><img src="../../img/social_mastodon.svg" alt="mastodon.jpでシェアする" width="88"></a></p>
+</div>
+<script src="../../js/social.min.js?20250624"></script>
+
+<!-- socialButtonsここまで -->
+
+<p id="top_arrow"><img src="../img/arrow_circle_up.svg" class="gotop" alt="上へ"></p> 
+
+</div>
+</div>
+
+<!-- ナビメニュー -->
+
+<div class="navigation">
+	<input type="checkbox" class="navigation__checkbox" id="nav-toggle">
+	<label for="nav-toggle" class="navigation__button">
+		<span class="navigation__icon" aria-label="toggle navigation menu"></span>
+	</label>
+	<div class="navigation__background"></div>
+	<nav class="navigation__nav" role="navigation">
+	<ul class="navigation__list">
+		<li class="navigation__item"><a href="../index.html"><label class="title_n2" style="color: #5c6266; background: #D8DEE9;">TOP</label></a></li>
+		<li class="navigation__item"><a href="../bakumatsu/index.html"><label class="title_n2" style="color: #FFF; background: #734fab;" >幕末編攻略</label></a></li>
+		<li class="navigation__item"><a href="../kinmirai/index.html"><label class="title_n2" style="color: #FFF; background: #2fc4fa;" >近未来編攻略</label></a></li>
+		<li class="navigation__item"><a href="../genshi/index.html"><label class="title_n2" style="color: #FFF; background: #64BA02;" >原始編攻略</label></a></li>
+		<li class="navigation__item"><a href="../seibu/index.html"><label class="title_n2" style="color: #FFF; background: #E38C00;" >西部編攻略</label></a></li>
+		<li class="navigation__item"><a href="../gendai/index.html"><label class="title_n2" style="color: #FFF; background: #cc4d33;" >現代編攻略</label></a></li>
+		<li class="navigation__item"><a href="../sf/index.html"><label class="title_n2" style="color: #FFF; background: #51635C;" >ＳＦ編攻略</label></a></li>
+		<li class="navigation__item"><a href="../kunfu/index.html"><label class="title_n2" style="color: #FFF; background: #3b27b0;" >功夫編攻略</label></a></li>
+		<li class="navigation__item"><a href="../chusei/index.html"><label class="title_n2" style="color: #FFF; background: #b59f14;" >中世編攻略</label></a></li>
+		<li class="navigation__item"><a href="../saishu/index.html"><label class="title_n2" style="color: #FFF; background: #919c93;" >最終編攻略</label></a></li>
+		<li class="navigation__item"><a href="../data/index.html"><label class="title_n2" style="color: #2d3133; background: #D8DEE9;">データ集</label></a></li>
+	</ul>
+	</nav>
+</div>
+
+<!-- ナビメニュー　ここまで -->
+
+<div id="footer">
+ライブ・ア・ライブ（SFC版） 攻略メモ帳
+</div>
+
+</div>
+<script src="../../js/smoothScroll.js?20250712"></script>
+</body>
+</html>
