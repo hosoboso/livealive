@@ -253,11 +253,14 @@ table {
 スクリプトコマンドとかそういう呼び名があったかどうかはわからないが、スタッフロールには「メインプログラム」と「イベントデザイン」という担当が別にあり、前者が細かいサブルーチン含めた全体のプログラムを担当し、後者でシナリオを元にスクリプトを書いて作っていたのではないか、という想像ができる。</p>
 
 <p>海外のウェブサイトになるが、<a href="https://wiki.superfamicom.org/seiken-densetsu-2#script-commands-2259" target="_blank">Seiken Densetsu 2 / Secret of Mana | Super Famicom Development Wiki</a>によれば、同じスクウェア開発のスーパーファミコンソフトでRPGの「聖剣伝説2」にはスクリプトコマンドがあり、どれで何を指示するかが分かっているようである。<br>
-ということから、多分、「ライブ・ア・ライブ」でもそれらしいコマンドはあったのだろうし、それらしきデータも存在するので、以下で紹介していく。</p>
+ということから、多分、「ライブ・ア・ライブ」でもそれらしいコマンドはあったのだろうし、サブルーチンを見る限り、ほぼ間違いなく、スクリプトコマンドでシナリオ進行で指示しているので、以下で紹介していく。<br>
+まとめたデータは<span class="tri"><a href="scriptcommand.html">スクリプトコマンド一覧</a></span>に掲載している。</p>
 
 <p>なお、ここで紹介するスクリプトコマンドは、フィールドにおけるコマンドである。<br>
 大雑把に言えばバンク<span class="formula">$C0</span>のプログラムでゲームが動いている最中におけるコマンドになる。<br>
 メニュー画面（シナリオ選択画面なども含む）や戦闘には当てはまらない。</p>
+
+<div id="captiondata"></div>
 
 
 <h3>スクリプトコマンドのデータ</h3>
@@ -340,7 +343,7 @@ $C0/2226 INY                     ;Yをインクリメント +1
 $C0/2227 BRL $F977  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
 </pre></div>
 
-<p><code><span class="r">$C0/1BA1</span></code>～<code><span class="r">$C0/1BC1</span></code>の判定は、大雑把に言えば、現在自動で進行中のイベントがあるかどうかの判断。詳細は後述する。<br>
+<p><code><span class="r">$C0/1BA1</span></code>～<code><span class="r">$C0/1BC1</span></code>の判定は、大雑把に言えば、現在自動で進行中のイベントがあるかどうかの判断。詳細は次の<a href="#no_2">スクリプトコマンドを読み込む前処理</a>で後述する。<br>
 <code><span class="r">$C0/1C1B</span></code>からがスクリプトコマンドの読み込み。<br>
 <code><span class="r">$C0/1C1E</span> LDA <span class="formula">$8E00</span>,y</code>で読み出すのが、<code>$7F:8E00</code>～に入っているスクリプトコマンドである。<br>
 どのスクリプトコマンドを読み出すかは<code>Y</code>レジスタの値で決まるが、これもとりあえず横に置く。<br>
@@ -437,6 +440,108 @@ $C0/2227 BRL $F977  [$1BA1]      ;フラグにかかわりなく常に分岐[$1B
 次のスクリプトコマンド値を2バイト値として<code>Y</code>レジスタに読み込む場合は全く異なるアドレスにジャンプである。<br>
 なお、ジャンプで飛ぶ場合はスクリプトコマンド<span class="formula">$00</span>が元アドレスに戻る役割を果たす（<code>RTS</code>）。</p>
 
+<h3>スクリプトコマンドを読み込む前処理</h3>
+
+<p>スクリプトコマンドを読み込む前の、<code><span class="r">$C0/1BA1</span></code>～<code><span class="r">$C0/1BC1</span></code>の判定について説明する。</p>
+
+<div class="code-container"><pre>
+$C0/1BA1 LDA $00022E[$00:022E]   ;Aに[$00:022E]をロード
+$C0/1BA5 CMP #$02                ;Aと$02を減算比較（ステータスレジスタ変更のみ）
+$C0/1BA7 BNE $06    [$1BAF]      ;ゼロフラグが立っていないとき[$1BAF]分岐
+$C0/1BAF LDA $000203[$00:0203]   ;Aに[$00:0203]をロード
+$C0/1BB3 BNE $0E    [$1BC3]      ;ゼロフラグが立っていないとき[$1BC3]分岐
+$C0/1BB5 LDA $000214[$00:0214]   ;Aに[$00:0214]をロード
+$C0/1BB9 BNE $41    [$1BFC]      ;ゼロフラグが立っていないとき[$1BFC]分岐
+$C0/1BBB LDA $00021A[$00:021A]   ;Aに[$00:021A]をロード
+$C0/1BBF BNE $08    [$1BC9]      ;ゼロフラグが立っていないとき[$1BC9]分岐
+$C0/1BC1 BRA $58    [$1C1B]      ;フラグにかかわりなく常に分岐[$1C1B]
+</pre></div>
+
+<p>上のサブルーチンから、スクリプトコマンドを読み込む時は、<code>[$00:022E]</code>, <code>[$00:0203]</code>, <code>[$00:0214]</code>, <code>[$00:021A]</code>の値を判定していることがわかる。<br>
+ではこれらは一体何のメモリアドレスになるのか。</p>
+
+<p>まず最初にお断りしておくと、<code>[$00:022E]</code>の詳細はよくわからない。<br>
+上処理では<code>[$00:022E]</code>が<span class="formula">$02</span>の時だけ、次処理の<code><span class="r">$C0/1BA9</span></code>に進むことがわかる。</p>
+
+<div class="code-container"><pre>
+$C0/1BA1 LDA $00022E[$00:022E]   ;Aに[$00:022E]をロード
+$C0/1BA5 CMP #$02                ;Aと$02を減算比較（ステータスレジスタ変更のみ）
+$C0/1BA7 BNE $06    [$1BAF]      ;ゼロフラグが立っていないとき[$1BAF]分岐
+;$C0/1BA7 ゼロフラグON
+$C0/1BA9 PLB                     ;DBレジスタにスタックからプル
+$C0/1BAA LDA $022F  [$7F:022F]   ;Aに[$00:022F]をロード
+$C0/1BAD BRA $C8    [$1B77]      ;フラグにかかわりなく常に分岐[$1B77]
+
+;ジャンプ先
+$C0/1B77 PHA                     ;Aレジスタをスタックにプッシュ
+$C0/1B78 JSR $41EA  [$C0:41EA]   ;[$C0:41EA]へジャンプ
+</pre></div>
+
+<p><code>$C0:41EA</code>～<code>$C0:429E</code>に処理が進むが、これはイベント中におけるマップ上のスプライトの停止処理である。<br>
+「話す」などの最中、頻繁にジャンプする処理なのだが、そういった通常のイベント中は<code>[$00:022E]</code>は<span class="formula">$00</span>のままである。<br>
+<code><span class="r">$C0/1BAA</span></code>で呼び出される<code>[$00:022F]</code>も、通常<span class="formula">$00</span>である。<br>
+<code>[$00:022E]</code>に<span class="formula">$02</span>が入った状態で<code><span class="r">$C0/1BA9</span></code>に進み、<code>[$00:022F]</code>を<code>A</code>レジスタにロードして<code><span class="r">$C0/1B77</span></code>にジャンプすると、おそらくだが<code>[$00:022F]</code>に入ったイベント番号（らしきもの）にジャンプする。<br>
+<code>[$00:022F]</code>が<span class="formula">$00</span>なら該当シナリオの冒頭を呼び出す。<br>
+ということで、おそらく<code>[$00:022E]</code>が<span class="formula">$02</span>だと、強制的に何かのイベントを呼び出すのだろう、と思われる。<br>
+これに関係していそうなスクリプトコマンド処理がコマンド<span class="formula">$2A 30 xx</span>で、<code><span class="r">$C0/2ABE</span></code>～に処理がある。</p>
+
+<div class="code-container"><pre>
+;コマンド$2A 30 xx
+$C0/2ABE LDA $8E00,y[$7F:nnnn]   ;Aに[$7F:nnnn]（引数xx）をロード
+$C0/2AC1 STA $00022F[$00:022F]   ;Aを[$00:022F]に書き込み
+$C0/2AC5 INY                     ;Yをインクリメント +1
+$C0/2AC6 LDA #$01                ;Aに$01をロード
+$C0/2AC8 STA $00022E[$00:022E]   ;Aを[$00:022E]に書き込み
+$C0/2ACC BRL $F0D2  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+</pre></div>
+
+<p>引数<span class="formula">xx</span>を<code>[$00:022F]</code>に書き込み、<code>[$00:022E]</code>に<span class="formula">$01</span>をロードしている。<code>[$00:022E]</code>に<span class="formula">$02</span>を書き込むのならイベント呼び出しになるのではなかろうか。<br>
+ただ、コマンド<span class="formula">$2A 30 xx</span>が実際に使われている箇所が（筆者には）見つからず、どうやらイベント呼び出しはコマンド<span class="formula">$EE xx</span>が担当しているようである。</p>
+
+<div class="code-container"><pre>
+;コマンド$EE xx
+$C0/2595 LDA $8E00,y[$7F:nnnn]   ;Aに[$7F:nnnn]（引数xx）をロード
+$C0/2598 STA $000A0E[$00:0A0E]   ;Aを[$00:0A0E]に書き込み
+$C0/259C INY                     ;Yをインクリメント +1
+$C0/259D BRL $F601  [$1BA1]      ;フラグにかかわりなく常に分岐[$1BA1]
+</pre></div>
+
+<p><code>[$00:0A0E]</code>自体は通常<span class="formula">$00</span>で、イベント呼び出しの時だけ値が入る。おそらく同一マップで別イベントが起こる時用の分岐などに使うようで、近未来編ブリキ大王操作パートや、最終編の異次元空間でヘッドプラッカー出現時に値を入れている。</p>
+
+<p>ということで話が少し逸れたが、取り合えず、<code>[$00:022E]</code>は通常<span class="formula">$00</span>である、と考えておいて良いと思われる。</p>
+
+<p>他の<code>[$00:0203]</code>, <code>[$00:0214]</code>, <code>[$00:021A]</code>だが、これらは一部のスクリプトコマンドの処理に関わっている。<br>
+該当するのは以下の3種類のコマンド。</p>
+
+<table>
+<thead>
+	<tr><th>コマンド</th><th><code>[$00:0203]</code></th><th><code>[$00:0214]</code></th><th><code>[$00:021A]</code></th><th>処理内容</th></tr>
+</thead>
+<tbody>
+	<tr><td class="formula">41 xx yyyy</td><td><span class="formula">$00</span></td><td><span class="formula">xx</span></td><td><span class="formula">$00</span></td><td>秒数ループ処理 引数<span class="formula">xx</span>が1秒のループ回数、引数<span class="formula">yyyy</span>（2バイト値）がループ終了前の<code>Y</code>レジスタ</td></tr>
+	<tr><td class="formula">42 xx yyyy</td><td><span class="formula">$01</span></td><td><span class="formula">xx</span></td><td><span class="formula">$00</span></td><td>1フレームループ処理 引数<span class="formula">xx</span>がループ回数、引数<span class="formula">yyyy</span>（2バイト値）がループ終了前の<code>Y</code>レジスタ</td></tr>
+	<tr><td class="formula">6F xxxx</td><td><span class="formula">$01</span></td><td><span class="formula">$00</span></td><td><span class="formula">$01</span></td><td>引数<span class="formula">Y:xxxx</span>までの処理を並行して行う</td></tr>
+</tbody>
+</table>
+
+<p>ループ処理中は、ループが終わるまで次コマンドの読み込みを行わない。<br>
+また、処理を並行して行うコマンド<span class="formula">$6F</span>は、並行処理（例えば、複数キャラが同時に移動するなど）が終わるアドレスまでを記録しつつ読み込み進めなければならないことになる。<br>
+つまり、次コマンドの読み込み方が特殊なパターンである。単に次の処理を読み込めば良い処理ではない。<br>
+ということで、<code><span class="r">$C0/1BA1</span></code>～<code><span class="r">$C0/1BC1</span></code>に分岐が入っているのである。<br>
+なお、<code>$00:0212</code>～<code>$00:021B</code>は2バイト値で上の3種コマンド関係の値が入るようになっている。</p>
+
+<table>
+<thead>
+	<tr><th>メモリアドレス</th><th>内容</th></tr>
+</thead>
+<tbody>
+	<tr><td><code>$00:0212</code>～<code>$00:0213</code></td><td>スクリプトコマンド<span class="formula">$41</span>で指定する次処理読み込み<code>Y</code>レジスタ値（2バイト値）</td></tr>
+	<tr><td><code>$00:0214</code>～<code>$00:0215</code></td><td>スクリプトコマンド<span class="formula">$41</span>で指定する秒数タイマー（2バイト値）</td></tr>
+	<tr><td><code>$00:0216</code>～<code>$00:0217</code></td><td>スクリプトコマンド<span class="formula"><span class="formula">$6F</span></span>の並行処理の次読み込み<code>Y</code>レジスタ値（2バイト値）</td></tr>
+	<tr><td><code>$00:0218</code>～<code>$00:0219</code></td><td>スクリプトコマンド<span class="formula">$42</span>で指定する次処理読み込み<code>Y</code>レジスタ値（2バイト値）<br>スクリプトコマンド<span class="formula">$6F</span>の引数（並行処理終了<code>Y</code>レジスタ値2バイト値）</td></tr>
+	<tr><td><code>$00:021A</code>～<code>$00:021B</code></td><td>スクリプトコマンド<span class="formula">$42</span>で指定するループ回数（2バイト値）<br>スクリプトコマンド<span class="formula">$6F</span>の実行時<span class="formula">$0001</span>が入る</td></tr>
+</tbody>
+</table>
 
 <h3>スクリプトコマンドのサブルーチンアドレス</h3>
 
@@ -466,7 +571,7 @@ $C0/2227 BRL $F977  [$1BA1]      ;フラグにかかわりなく常に分岐[$1B
 
 <p>の範囲に収まっている。<br>
 もちろん、サブルーチン内から別サブルーチンにジャンプすることもある（サウンド処理、グラフィック処理など）。<br>
-例えば近未来編オープニングの「GO!GO!ブリキ大王!!」のループをストップしてコーダ部分演奏切り替え処理は、スクリプトコマンド<span class="formula">$2A</span> 0Bで処理される。</p>
+例えば近未来編オープニングの「GO!GO!ブリキ大王!!」のループをストップしてコーダ部分演奏切り替え処理は、スクリプトコマンド<span class="formula">$2A 0B</span>で処理される。</p>
 
 <div class="code-container"><pre>
 ;コマンド$2A 0B ブリキ大王コーダ処理
@@ -489,9 +594,9 @@ $C0/282F BRL $F36F  [$1BA1]
 
 <p>この先は、代表的なスクリプトコマンド処理について見ていく。</p>
 
-<!-- <script>//リストタイトル静的生成
+<script>//リストタイトル静的生成
 document.addEventListener("DOMContentLoaded",function(){let e=document.getElementById("captiondata"),t=document.body.querySelectorAll(".maincontents h3, .maincontents h4"),l=document.createElement("ul");l.id="captionlist";let n=-1,a=null;t.forEach((e,t)=>{if("H3"===e.tagName){n++;let i=document.createElement("li"),d=`no_${n}`;e.id=d;let p=document.createElement("a");p.href=`#${d}`,p.textContent=e.textContent,i.appendChild(p),l.appendChild(i),a=null}else if("H4"===e.tagName){a||(a=document.createElement("ul"),l.lastElementChild.appendChild(a));let c=a.children.length,o=`no_${n}_${c}`;e.id=o;let h=document.createElement("li"),r=document.createElement("a");r.href=`#${o}`,r.textContent=e.textContent,h.appendChild(r),a.appendChild(h)}}),e.appendChild(l)});
-</script> -->
+</script>
 
 <script>//ソースコード色分け処理
 window.addEventListener("DOMContentLoaded",()=>{let P=document.querySelectorAll(".code-container pre"),n=RegExp("\\b(LDA|LDX|LDY|STA|STX|STY|STZ|TAX|TAY|TYA|TXA|TSX|TXS|TXY|TYX|TAD|TDA|TAS|TSA|XBA|PEA|PEI|PER|PHA|PHP|PHX|PHY|PLA|PLP|PLX|PLY|PHB|PHD|PHK|PLB|PLD|ADC|SBC|INC|INX|INY|DEC|DEX|DEY|ORA|AND|EOR|BIT|TRB|TSB|CMP|CPX|CPY|SEC|CLC|SEP|REP|SED|CLD|SEI|CLI|CLV|XCE|BCC|BCS|BEQ|BNE|BMI|BPL|BVC|BVS|BRA|BRL|JMP|JML|JSR|JSL|RTS|RTL|RTI|ASL|LSR|ROL|ROR|MVP|MVN|NOP|STP|BRK|COP|WAI|WDM)\\b","g");P.forEach(P=>{let L=P.innerHTML.split("\n").map(P=>{if(""===P.trim())return P;let L=(P=P.replace(/^(\$..\/....)/,'<span class="r">$1</span>')).split(/(;.*)/);return L[0]&&(L[0]=L[0].replace(n,'<span class="mnemonic">$1</span>')),L[1]&&(L[1]=`<span class="comment">${L[1]}</span>`),L.join("")});P.innerHTML=L.join("\n")})});
